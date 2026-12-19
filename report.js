@@ -89,14 +89,14 @@
     x.textBaseline = 'middle'; x.textAlign = 'left'; x.font = '600 28px Helvetica, Arial, sans-serif';
     let lx = L; series.forEach((s, si) => { x.fillStyle = colors[si](0); x.fillRect(lx, 30, 34, 34); x.fillStyle = '#17161c'; x.fillText(s.name, lx + 46, 48); lx += x.measureText(s.name).width + 110; });
     if (opts.note) { x.fillStyle = '#6b6875'; x.textAlign = 'right'; x.font = '500 24px Helvetica, Arial, sans-serif'; x.fillText(opts.note, W - R, 48); }
-    return cv.toDataURL('image/png');
+    return cv.toDataURL('image/jpeg', 0.9);
   }
   const tint = (c, a) => `rgb(${c.map(v => Math.round(v + (255 - v) * a)).join(',')})`;
 
   /* ---------- PDF ---------- */
   window.DrNoraReport = function (cases, meta) {
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     const PW = 210, M = 16, CW = PW - 2 * M;
     let y = 0;
     const groups = GROUPS.map(g => ({ ...g, rows: cases.filter(c => c.group === g.k) }));
@@ -160,7 +160,7 @@
       [{ name: 'Age (years)', values: groups.map(g => mean(g.rows.map(c => c.age).filter(ok))), sds: groups.map(g => sd(g.rows.map(c => c.age).filter(ok))) },
        { name: 'BMI (kg/m2)', values: groups.map(g => mean(g.rows.map(bmi).filter(ok))), sds: groups.map(g => sd(g.rows.map(bmi).filter(ok))) }],
       groups.map(g => g.n), [() => '#9c9aa6', () => '#f5b11a'], { h: 620, note: 'mean ± SD' });
-    doc.addImage(img0, 'PNG', M, y, CW, CW * 620 / 1800); y += CW * 620 / 1800 + 8;
+    doc.addImage(img0, 'JPEG', M, y, CW, CW * 620 / 1800); y += CW * 620 / 1800 + 8;
 
     /* 3. outcomes */
     need(150);
@@ -179,7 +179,7 @@
         [{ name: 'Pre', values: st.map(s => mean(s.pre)), sds: st.map(s => sd(s.pre)) }, { name: 'Post', values: st.map(s => mean(s.post)), sds: st.map(s => sd(s.post)) }],
         groups.map(g => g.n), [gi => tint(GROUPS[gi].c, .62), gi => `rgb(${GROUPS[gi].c.join(',')})`], { h: 600, note: 'mean ± SD' });
       const ih = CW * 600 / 1800 * 0.86;
-      doc.addImage(img, 'PNG', M + CW * 0.07, y, CW * 0.86, ih); y += ih + 3;
+      doc.addImage(img, 'JPEG', M + CW * 0.07, y, CW * 0.86, ih); y += ih + 3;
       table(['Group', 'Pre\nmean ± SD', 'Post\nmean ± SD', 'Pairs', 'Change\nmean ± SD', '% change', 'p (paired t)', 'Cohen’s d'],
         st.map(s => [s.g.n, msd(s.pre), msd(s.post), s.d.length, msd(s.d), s.pct == null ? '–' : f(s.pct, 1) + '%', s.t ? fp(s.t.p) : '–', s.t ? f(s.t.dz) : '–']));
       const aPost = anova(st.map(s => s.post)), aChg = anova(st.map(s => s.d));

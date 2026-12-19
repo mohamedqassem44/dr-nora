@@ -540,12 +540,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME&&!docu
 
 /* ---------- excel ---------- */
 const loaded={};
-function loadJs(src){return loaded[src]||(loaded[src]=new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>{delete loaded[src];j()};document.head.appendChild(s)}))}
+const CDN={'lib/exceljs.min.js':'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js','lib/jspdf.umd.min.js':'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','lib/jspdf.plugin.autotable.min.js':'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','lib/jstat.min.js':'https://cdnjs.cloudflare.com/ajax/libs/jstat/1.9.6/jstat.min.js'};
+const addJs=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>{s.remove();j()};document.head.appendChild(s)});
+function loadJs(src){return loaded[src]||(loaded[src]=addJs(src).catch(()=>CDN[src]?addJs(CDN[src]):Promise.reject()).catch(e=>{delete loaded[src];throw e}))}
 const loadXL=()=>loadJs('lib/exceljs.min.js');
 async function makeReport(){
   if(!cases.some(c=>gOf(c.group))){toast('Assign cases to groups first');return}
   const b=$('xPdf');b.disabled=true;$('xMsg').textContent='Building the report…';
-  try{await loadJs('lib/jspdf.umd.min.js');await loadJs('lib/jspdf.plugin.autotable.min.js');await loadJs('lib/jstat.min.js');await loadJs('report.js?v=2');
+  try{await loadJs('lib/jspdf.umd.min.js');await loadJs('lib/jspdf.plugin.autotable.min.js');await loadJs('lib/jstat.min.js');await loadJs('report.js?v=3');
     const d=new Date();const blob=window.DrNoraReport(clone(cases),{date:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' '+hm(),by:ME?.name||ME?.username||''});
     await saveFile(blob,`DrNORA_report_${today()}.pdf`);$('dlgExp').close()}
   catch(e){$('xMsg').textContent='Could not build the report. Check your connection and try again.'}
