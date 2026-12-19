@@ -375,7 +375,7 @@ const VAR={dbF:'DB_Front',dbB:'DB_Back',dbL:'DB_Left',dbR:'DB_Right',ndtR:'NDT_R
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>';
 const ERR={auth:'Your session ended. Please sign in again.',invalid_login:'Wrong username or password.',too_many_attempts:'Too many tries. Wait 10 minutes and try again.',forbidden:'Your account is view only.',weak_password:'The password must be at least 8 characters.',bad_username:'Username: 3–30 letters, numbers, dot, dash or underscore.',user_exists:'This username is already taken.',already_setup:'The main account already exists. Please sign in.',cannot_delete_self:'You can’t delete your own account.',wrong_password:'Your current password is wrong.',name_required:'Please enter a name.',network:'Can’t reach the server. Check your internet connection.'};
-const msg=e=>ERR[e?.code]||'Something went wrong. Please try again.';
+const msg=e=>ERR[e?.code]||('Something went wrong'+(e?.code?' ('+String(e.code).slice(0,90)+')':'')+'. Please try again.');
 
 let TOK=null,ME=null,cases=[],got=false,tab='demo',grp='A',q='',lastDel=null,tT=0,ro=false,poll=0;
 try{TOK=localStorage.getItem('drnora-token')}catch{}
