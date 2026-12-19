@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dr.NORA</title>
+<meta name="theme-color" content="#0c0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dr.NORA">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="config.js"></script>
+<script>try{const m=localStorage.getItem('drnora-mode');if(m)document.documentElement.dataset.mode=m}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#0c0c0f);--sf:light-dark(#ffffff,#17171c);--sf2:light-dark(#efece3,#212129);--ink:light-dark(#17161c,#f3f1ea);--mut:light-dark(#6b6875,#9c9aa6);--line:light-dark(#e3dfd3,#2b2b34);--amb:#f5b11a;--onamb:#1a1407;--ambt:light-dark(#9a6400,#f5b11a);--inv:light-dark(#17161c,#fbfaf6);--oninv:light-dark(#f6f4ee,#17161c);--ga:light-dark(#9a6400,#f5b11a);--gb:light-dark(#22708f,#6cc4e6);--gc:light-dark(#b04d33,#f08a6b);--sh:light-dark(0 2px 10px rgba(40,30,0,.06),0 6px 24px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;transition:background .25s,color .25s}
+h1,h2,h3{line-height:1.05;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;font-weight:700;white-space:nowrap;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--sf2);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+button.amb{background:var(--amb);color:var(--onamb)}button.inv{background:var(--inv);color:var(--oninv)}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{font:inherit;font-size:16px;min-height:46px;width:100%;padding:8px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--sf2);color:var(--ink)}input:disabled,select:disabled{opacity:.8}
+.g-A{--g:var(--ga)}.g-B{--g:var(--gb)}.g-C{--g:var(--gc)}.g-U{--g:var(--mut)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--g) 16%,transparent);color:var(--g);white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--g)}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:14px 16px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<style>
+header{padding:calc(24px + env(safe-area-inset-top)) 0 8px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{width:50px;height:50px;flex:none}
+.brand h1{font-size:clamp(30px,6vw,46px);font-weight:800;color:var(--ambt)}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tools{display:flex;gap:8px;align-items:center}
+#mode,.ib{width:44px;padding:0;display:grid;place-items:center;background:var(--sf)}
+#mode svg,.ib svg{width:20px;height:20px}
+#roTag{margin-top:12px;display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;background:var(--sf);color:var(--mut);font-size:14px;font-weight:600}
+#roTag[hidden]{display:none}
+#note{margin:12px 0 0;padding:10px 16px;border-radius:14px;background:color-mix(in srgb,var(--amb) 18%,var(--sf));color:var(--ink);font-size:14px}
+#note:empty{display:none}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;align-content:center;gap:14px;transition:opacity .35s}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:112px;height:112px}
+#splash b{font-size:28px;font-weight:800;color:var(--ambt);text-align:center}
+#splash span{color:var(--mut);font-size:14px;text-align:center}
+.spin .ring{stroke-dasharray:118 58;transform-origin:32px 32px;animation:rot 1.2s linear infinite}
+.spin .nb{animation:drop 1.2s ease-in-out infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.ldr{display:grid;place-items:center;gap:10px}.ldr svg{width:64px;height:64px}
+#lock{padding:60px 20px;text-align:center;display:grid;place-items:center;gap:12px}
+#lock svg{width:84px;height:84px}#lock h2{font-size:26px;font-weight:800}#lock p{color:var(--mut);margin:0;max-width:46ch}
+</style>
+<div id="splash"><svg class="spin" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="var(--amb)" stroke-width="5" stroke-linecap="round"/><path d="M12 44H52" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".3"/><path d="M15 44C20 25 44 25 49 44" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle class="nb" cx="32" cy="21" r="4.6" fill="var(--amb)"/></svg><b>Dr.NORA</b><span id="splashMsg">Connecting…</span></div>
+<style>
+#auth{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 16px 24px}
+.abox{width:min(420px,100%);display:grid;gap:16px}
+.ahead{display:grid;justify-items:center;gap:8px;text-align:center;margin-bottom:6px}
+.alogo{width:96px;height:96px}
+.ahead h1{font-size:40px;font-weight:800;color:var(--ambt)}
+.ahead p{margin:0;color:var(--mut)}
+.acard{background:var(--sf);border-radius:28px;padding:22px;box-shadow:var(--sh);display:grid;gap:14px}
+.acard h2{font-size:22px;font-weight:800}
+.acard .hint{margin:0;color:var(--mut);font-size:14px}
+.acard button.amb{width:100%;min-height:50px;font-size:16px}
+#aMode{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px}
+</style>
+<section id="auth" hidden>
+  <button type="button" class="ib" id="aMode" aria-label="Switch day or night theme"></button>
+  <div class="abox">
+    <div class="ahead"><svg class="alogo" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="var(--amb)" stroke-width="5" stroke-linecap="round"/><path d="M12 44H52" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".3"/><path d="M15 44C20 25 44 25 49 44" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle class="nb" cx="32" cy="21" r="4.6" fill="var(--amb)"/></svg><h1>Dr.NORA</h1><p>Flexible flatfoot study</p></div>
+    <form class="acard" id="fLogin" hidden>
+      <h2>Sign in</h2>
+      <label>Username<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Password<input id="lPass" type="password" autocomplete="current-password"></label>
+      <p class="err" id="lErr"></p>
+      <button class="amb" type="submit" id="lBtn">Sign in</button>
+    </form>
+    <form class="acard" id="fSetup" hidden>
+      <h2>Create the main account</h2>
+      <p class="hint">This is the researcher’s account, with full access. You’ll add supervisor accounts from inside the app.</p>
+      <label>Your name<input id="sName" autocomplete="name"></label>
+      <label>Username<input id="sUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Password <small>at least 8 characters</small><input id="sPass" type="password" autocomplete="new-password"></label>
+      <label>Repeat password<input id="sPass2" type="password" autocomplete="new-password"></label>
+      <p class="err" id="sErr"></p>
+      <button class="amb" type="submit" id="sBtn">Create account</button>
+    </form>
+    <div class="acard" id="fConf" hidden>
+      <h2>One step left</h2>
+      <p class="hint">Open <b>config.js</b> in your GitHub repository and paste your Google Apps Script web app URL into it, then reload this page.</p>
+    </div>
+  </div>
+</section>
+<div id="app" hidden>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="var(--amb)" stroke-width="5" stroke-linecap="round"/><path d="M12 44H52" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".3"/><path d="M15 44C20 25 44 25 49 44" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle class="nb" cx="32" cy="21" r="4.6" fill="var(--amb)"/></svg><div><h1>Dr.NORA</h1><p>Flexible flatfoot study · data collection</p></div></div>
+      <div class="tools">
+        <button type="button" id="mode" aria-label="Switch day or night theme"></button>
+        <button type="button" id="acct" class="ib" aria-label="Account and supervisors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+        <button type="button" class="amb" id="exp">Export<span class="xl"> Excel</span></button>
+      </div>
+    </div>
+    <div id="roTag" hidden>👁 View only: you can see the data but not change it</div>
+    <p id="note">Loading your saved cases…</p>
+  </div>
+</header>
+
+<style>
+.stats{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr)) 1.3fr;gap:12px;margin:18px 0 6px}
+.st{border-radius:24px;padding:18px;background:var(--sf);box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:118px}
+.st b{font-size:38px;font-weight:800;line-height:1}
+.st span{font-size:14px;color:var(--mut);font-weight:600}
+.st.tot{background:var(--amb);color:var(--onamb)}.st.tot span{color:rgba(26,20,7,.72)}
+.st.grp b{color:var(--g)}
+.st.prog{background:var(--inv);color:var(--oninv)}.st.prog span{color:color-mix(in srgb,var(--oninv) 65%,transparent)}
+.prog .bars{display:grid;gap:8px}
+.prog .ln{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.prog .tr{height:8px;border-radius:9px;background:color-mix(in srgb,var(--oninv) 15%,transparent);overflow:hidden}
+.prog .tr i{display:block;height:100%;width:0;border-radius:9px;background:var(--amb);transition:width .4s}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.st.tot,.st.prog{grid-column:span 3}.st.tot{min-height:0;flex-direction:row;align-items:center}}
+@media(max-width:420px){.st{padding:14px;border-radius:20px}.st b{font-size:30px}}
+</style>
+<section class="wrap">
+  <div class="stats">
+    <div class="st tot"><span>Total cases</span><b id="sT">–</b></div>
+    <div class="st grp g-A"><b id="sA">–</b><span>Group A · Hip</span></div>
+    <div class="st grp g-B"><b id="sB">–</b><span>Group B · Core</span></div>
+    <div class="st grp g-C"><b id="sC">–</b><span>Group C · Control</span></div>
+    <div class="st prog"><span>Measurements complete</span>
+      <div class="bars">
+        <div class="ln"><span>Pre</span><div class="tr"><i id="bPre"></i></div><span id="sPre">–</span></div>
+        <div class="ln"><span>Post</span><div class="tr"><i id="bPost"></i></div><span id="sPost">–</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.tabs{display:flex;gap:4px;background:var(--sf);padding:5px;border-radius:99px;box-shadow:var(--sh)}
+.tabs button{background:transparent;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--amb);color:var(--onamb)}
+#q{flex:1 1 220px;max-width:360px;margin-inline-start:auto;background:var(--sf);border-radius:99px;padding-inline:18px}
+@media(max-width:700px){
+  .tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:var(--inv);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .tabs button{color:color-mix(in srgb,var(--oninv) 70%,transparent);white-space:nowrap;padding:0 16px}
+  nav{backdrop-filter:none;background:var(--bg)}
+  #q{max-width:none;margin:0}
+  #exp{padding:0 16px;font-size:15px}.xl{display:none}.brand h1{font-size:30px}.brand p{font-size:13px}.top{gap:8px}.mark{width:42px;height:42px}.tools{gap:6px}
+}
+@media(max-width:440px){.brand p{display:none}
+  body{padding-bottom:96px}
+}
+</style>
+<nav>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tDemo" data-tab="demo" aria-selected="true">Demographic data</button>
+      <button type="button" role="tab" id="tOut" data-tab="out" aria-selected="false">Outcomes</button>
+    </div>
+    <input id="q" type="search" placeholder="Search name or case no." aria-label="Search cases">
+  </div>
+</nav>
+
+<style>
+main{padding:12px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:28px;font-weight:800}
+.bar p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.tbl{background:var(--sf);border-radius:24px;box-shadow:var(--sh);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;text-align:start;color:var(--mut);font-weight:700;padding:14px 12px;background:var(--sf2)}
+td{padding:13px 12px;border-top:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+td.nm{font-weight:700}
+td.bmi b{color:var(--ambt);font-weight:800}
+td.act{text-align:end;white-space:nowrap}
+td.act button{min-height:38px;padding:0 14px;margin-inline-start:6px;font-size:14px}
+button.del{color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparent)}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);background:var(--sf);border-radius:24px;box-shadow:var(--sh)}
+.ro .w{display:none!important}
+@media(max-width:700px){.stack tr{border-top:1px solid var(--line)}.stack tr:first-child{border-top:0}td.act{text-align:start;padding-inline-start:0!important}td.act::before{display:none}td.act button{margin:8px 8px 0 0}td.num{text-align:start}}
+</style>
+<main class="wrap">
+  <section id="pDemo" role="tabpanel">
+    <div class="bar">
+      <div><h2>Demographic data</h2><p>Sex, age, height and weight. BMI is calculated for you.</p></div>
+      <button class="amb w" id="add" type="button" disabled>+ Add case</button>
+    </div>
+    <div id="demoBox"></div>
+  </section>
+
+  <style>
+  .chips{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+  .chip{flex:none;display:flex;flex-direction:column;align-items:flex-start;min-height:62px;padding:10px 18px;border-radius:20px;background:var(--sf);box-shadow:var(--sh);text-align:start;border:2px solid transparent}
+  .chip small{font-weight:500;color:var(--mut);font-size:13px}
+  .chip b{color:var(--g)}
+  .chip[aria-pressed=true]{border-color:var(--g)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+  .card{border-radius:24px;padding:18px;background:var(--sf);box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+  .card .ch{display:flex;gap:10px;align-items:center}
+  .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);flex:none}
+  .card .ch b{font-size:17px;display:block}
+  .card .ch small{color:var(--mut);font-size:13px}
+  .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--sf2);color:var(--mut)}
+  .pill.done{background:color-mix(in srgb,#22a35a 18%,transparent);color:light-dark(#137a3e,#6fe0a0)}
+  .pill.part{background:color-mix(in srgb,var(--amb) 20%,transparent);color:var(--ambt)}
+  .mini{display:flex;gap:16px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .mini b{color:var(--ink)}
+  </style>
+  <section id="pOut" role="tabpanel" hidden>
+    <div class="bar">
+      <div><h2>Outcome measurement</h2><p>Each case is measured before and after the programme.</p></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="outBox"></div>
+  </section>
+</main>
+</div>
+
+<style>
+dialog{border:0;border-radius:28px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--sf);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(3px)}
+.dh{padding:20px 20px 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dh h3{font-size:22px;font-weight:800}
+.dh button{width:44px;padding:0}
+.db{padding:12px 20px 18px;display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:6px;font-size:14px;font-weight:700}
+label small{font-weight:500;color:var(--mut)}
+.bmiOut{border-radius:20px;background:var(--amb);color:var(--onamb);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.bmiOut b{font-size:28px;font-weight:800;line-height:1}
+.df{padding:14px 20px 20px;display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--sf)}
+.df .sv{margin-inline-end:auto;align-self:center;font-size:13px;font-weight:600;color:var(--mut)}.sv.ok{color:light-dark(#137a3e,#6fe0a0)}.sv.bad{color:var(--gc)}
+.err{color:var(--gc);font-size:14px;margin:0;font-weight:600}.err:empty{display:none}
+.mt{width:100%;border-collapse:separate;border-spacing:0}
+.mt th{padding:8px 6px;font-size:13px;background:transparent}
+.mt td{padding:4px 6px;border:0}
+.mt td:first-child{font-size:14px;font-weight:600;padding-inline-start:0}
+.mt input{min-height:44px;text-align:end;font-variant-numeric:tabular-nums}
+.mt tr.sec td{padding:16px 0 6px;font-size:15px;font-weight:800;color:var(--ambt)}
+.mt tr.sec small{font-size:13px;font-weight:500;color:var(--mut);margin-inline-start:6px}
+.mt col.v{width:31%}
+</style>
+<dialog id="dlgCase">
+  <div class="dh"><h3 id="cTitle">Add case</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <label>Name<input id="c_name" autocomplete="off"></label>
+    <div class="row2">
+      <label>Age <small>years</small><input id="c_age" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>Sex<select id="c_sex"><option value="">Not set</option><option value="Male">Male</option><option value="Female">Female</option></select></label>
+    </div>
+    <label>Group<select id="c_grp"><option value="">Not assigned yet</option><option value="A">Group A · Hip strengthening</option><option value="B">Group B · Core stability</option><option value="C">Group C · Control (foot exercise)</option></select></label>
+    <div class="row2">
+      <label>Height <small>cm</small><input id="c_h" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>Weight <small>kg</small><input id="c_w" type="number" inputmode="decimal" step="any" min="0"></label>
+    </div>
+    <div class="bmiOut"><span>Body mass index · kg/m²</span><b id="c_bmi">–</b></div>
+    <p class="err" id="cErr"></p>
+  </div>
+  <div class="df"><span class="sv" id="cSv"></span><button type="button" class="amb" data-close>Done</button></div>
+</dialog>
+
+<dialog id="dlgMeas">
+  <div class="dh"><h3 id="mTitle">Measurements</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <label>Group<select id="m_grp"><option value="">Not assigned yet</option><option value="A">Group A · Hip strengthening</option><option value="B">Group B · Core stability</option><option value="C">Group C · Control (foot exercise)</option></select></label>
+    <table class="mt"><colgroup><col><col class="v"><col class="v"></colgroup>
+      <thead><tr><th></th><th class="num">Pre</th><th class="num">Post</th></tr></thead>
+      <tbody id="mBody"></tbody>
+    </table>
+    <p class="err" id="mErr"></p>
+  </div>
+  <div class="df"><span class="sv" id="mSv"></span><button type="button" class="amb" data-close>Done</button></div>
+</dialog>
+
+<dialog id="dlgDel">
+  <div class="dh"><h3>Delete case?</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db"><p id="dText" style="margin:0"></p></div>
+  <div class="df"><button type="button" data-close>Cancel</button><button type="button" class="inv" id="dOk">Delete</button></div>
+</dialog>
+
+
+<style>
+.sec2{display:grid;gap:10px;padding-top:6px}
+.sec2 h4{margin:0;font-size:15px;font-weight:800;color:var(--ambt)}
+.who{display:flex;gap:12px;align-items:center;background:var(--sf2);border-radius:18px;padding:12px 14px}
+.who b{display:block}.who small{color:var(--mut)}
+.ulist{display:grid;gap:8px}
+.urow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sf2);border-radius:16px;padding:10px 12px}
+.urow b{display:block;font-size:15px}.urow small{color:var(--mut);font-size:13px}
+.urow button{min-height:36px;font-size:13px;padding:0 12px}
+</style>
+<dialog id="dlgAcct">
+  <div class="dh"><h3>Account</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <div class="who"><div class="av g-A" id="uAv">N</div><div><b id="uName"></b><small id="uRole"></small></div></div>
+    <div class="sec2" id="uAdmin" hidden>
+      <h4>Accounts</h4>
+      <div class="ulist" id="uList"></div>
+      <h4 style="margin-top:8px">Add a supervisor</h4>
+      <label>Name<input id="nName" autocomplete="off"></label>
+      <div class="row2">
+        <label>Username<input id="nUser" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <label>Password <small>8+ characters</small><input id="nPass" type="password" autocomplete="new-password"></label>
+      </div>
+      <label>Access<select id="nRole"><option value="supervisor">Supervisor · view only</option><option value="admin">Full access · can edit data</option></select></label>
+      <p class="err" id="nErr"></p>
+      <button type="button" class="amb" id="nBtn">Create account</button>
+    </div>
+    <div class="sec2">
+      <h4>Change my password</h4>
+      <div class="row2">
+        <label>Current<input id="pOld" type="password" autocomplete="current-password"></label>
+        <label>New <small>8+ characters</small><input id="pNew" type="password" autocomplete="new-password"></label>
+      </div>
+      <p class="err" id="pErr"></p>
+      <button type="button" id="pBtn">Change password</button>
+    </div>
+  </div>
+  <div class="df"><button type="button" class="inv" id="outBtn">Sign out</button><button type="button" class="amb" data-close>Done</button></div>
+</dialog>
+
+<style>
+.xopt{display:flex;gap:14px;align-items:center;text-align:start;width:100%;min-height:76px;padding:14px 16px;border-radius:20px;background:var(--sf2)}
+.xopt .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.xopt b{display:block;font-size:16px}.xopt small{display:block;font-weight:500;color:var(--mut);font-size:13px;white-space:normal}
+#xMsg{margin:0;color:var(--mut);font-size:14px;font-weight:600}#xMsg:empty{display:none}
+</style>
+<dialog id="dlgExp">
+  <div class="dh"><h3>Export</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <button type="button" class="xopt" id="xXls"><span class="ic" style="background:#1f7a4a;color:#fff">XLS</span><span><b>Excel workbook</b><small>One sheet per group with demographics and pre/post values, plus an SPSS-ready sheet</small></span></button>
+    <button type="button" class="xopt" id="xPdf"><span class="ic" style="background:var(--amb);color:var(--onamb)">PDF</span><span><b>Statistical report</b><small>Charts, baseline table, pre/post tests, between-group comparison and effect sizes</small></span></button>
+    <p id="xMsg" role="status"></p>
+  </div>
+</dialog>
+<style>
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--inv);color:var(--oninv);border-radius:99px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 24px);font-weight:600;font-size:14px}
+#toast[hidden]{display:none}
+#toast button{min-height:38px;background:var(--amb);color:var(--onamb)}
+@media(max-width:700px){#toast{bottom:calc(86px + env(safe-area-inset-bottom))}}
+</style>
+<div id="toast" role="status" hidden><span id="tMsg"></span><button type="button" id="tAct" hidden>Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API=String(window.DRNORA_API||'').trim();
+const GROUPS=[
+  {k:'A',n:'Group A',t:'Hip strengthening',sheet:'Group A – Hip strengthening',argb:'FFF5B11A',font:'FF1A1407'},
+  {k:'B',n:'Group B',t:'Core stability',sheet:'Group B – Core stability',argb:'FF22708F',font:'FFFFFFFF'},
+  {k:'C',n:'Group C',t:'Control · foot exercise',sheet:'Group C – Control',argb:'FFB04D33',font:'FFFFFFFF'}];
+const PARAMS=[
+  {sec:'Dynamic balance',note:'average deviation',items:[['dbF','Front'],['dbB','Back'],['dbL','Left'],['dbR','Right']]},
+  {sec:'Foot alignment (NDT)',items:[['ndtR','Right foot'],['ndtL','Left foot']]},
+  {sec:'Foot function (FFI)',items:[['ffi','FFI score']]}];
+const KEYS=PARAMS.flatMap(p=>p.items.map(i=>i[0]));
+const VAR={dbF:'DB_Front',dbB:'DB_Back',dbL:'DB_Left',dbR:'DB_Right',ndtR:'NDT_Right',ndtL:'NDT_Left',ffi:'FFI'};
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>';
+const ERR={auth:'Your session ended. Please sign in again.',invalid_login:'Wrong username or password.',too_many_attempts:'Too many tries. Wait 10 minutes and try again.',forbidden:'Your account is view only.',weak_password:'The password must be at least 8 characters.',bad_username:'Username: 3–30 letters, numbers, dot, dash or underscore.',user_exists:'This username is already taken.',already_setup:'The main account already exists. Please sign in.',cannot_delete_self:'You can’t delete your own account.',wrong_password:'Your current password is wrong.',name_required:'Please enter a name.',network:'Can’t reach the server. Check your internet connection.'};
+const msg=e=>ERR[e?.code]||'Something went wrong. Please try again.';
+
+let TOK=null,ME=null,cases=[],got=false,tab='demo',grp='A',q='',lastDel=null,tT=0,ro=false,poll=0;
+try{TOK=localStorage.getItem('drnora-token')}catch{}
+
+const num=v=>{if(v===''||v==null)return null;const n=Number(v);return Number.isFinite(n)?n:null};
+const bmiOf=(h,w)=>h>0&&w>0?w/((h/100)**2):null;
+const f2=v=>v==null?'':(Math.round(v*100)/100).toString();
+const show=v=>v==null||v===''?'–':esc(v);
+const pad=n=>String(n??'').padStart(2,'0');
+const gOf=k=>GROUPS.find(g=>g.k===k);
+const status=(c,ph)=>{const o=c[ph]||{};const n=KEYS.filter(k=>o[k]!=null).length;return n===0?'none':n===KEYS.length?'done':'part'};
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const match=c=>!q||String(c.name||'').toLowerCase().includes(q)||pad(c.no).includes(q);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+/* ---------- API ---------- */
+async function call(action,data){
+  let r;
+  try{r=await fetch(API,{method:'POST',body:JSON.stringify({action,token:TOK,...(data||{})})});}
+  catch{const e=new Error('network');e.code='network';throw e}
+  let j;try{j=await r.json()}catch{const e=new Error('network');e.code='network';throw e}
+  if(!j.ok){const e=new Error(j.error);e.code=j.error;if(j.error==='auth'&&action!=='login')signedOut(ERR.auth);throw e}
+  return j;
+}
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+const curMode=()=>root.dataset.mode||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function paintMode(){const m=curMode();for(const b of[$('mode'),$('aMode')]){b.innerHTML=m==='dark'?SUN:MOON;b.setAttribute('aria-label',m==='dark'?'Switch to day theme':'Switch to night theme')}
+  document.querySelector('meta[name=theme-color]').content=m==='dark'?'#0c0c0f':'#f6f4ee'}
+function flipMode(){const m=curMode()==='dark'?'light':'dark';root.dataset.mode=m;try{localStorage.setItem('drnora-mode',m)}catch{}paintMode()}
+$('mode').addEventListener('click',flipMode);$('aMode').addEventListener('click',flipMode);
+paintMode();
+
+function note(t){$('note').textContent=t}
+function toast(m,act){clearTimeout(tT);$('tMsg').textContent=m;const b=$('tAct');b.hidden=!act;b.onclick=act?(()=>{$('toast').hidden=true;act()}):null;$('toast').hidden=false;tT=setTimeout(()=>$('toast').hidden=true,act?7000:3500)}
+function unsplash(){const s=$('splash');s.classList.add('out');setTimeout(()=>s.hidden=true,400)}
+function badge(k){const g=gOf(k);return g?`<span class="badge g-${g.k}">${g.n}</span>`:`<span class="badge g-U">Unassigned</span>`}
+const LOAD=`<div class="empty ldr">${document.querySelector('#splash svg').outerHTML}<span>Loading cases…</span></div>`;
+
+$('mBody').innerHTML=PARAMS.map(p=>`<tr class="sec"><td colspan="3">${p.sec}${p.note?`<small>${p.note}</small>`:''}</td></tr>`+
+  p.items.map(([k,l])=>`<tr><td>${l}</td><td><input id="m_pre_${k}" type="number" inputmode="decimal" step="any" aria-label="${l} pre"></td><td><input id="m_post_${k}" type="number" inputmode="decimal" step="any" aria-label="${l} post"></td></tr>`).join('')).join('');
+
+/* ---------- auth screens ---------- */
+function showAuth(mode,err){unsplash();$('app').hidden=true;$('auth').hidden=false;
+  $('fLogin').hidden=mode!=='login';$('fSetup').hidden=mode!=='setup';$('fConf').hidden=mode!=='conf';
+  if(mode==='login'){$('lErr').textContent=err||'';setTimeout(()=>$('lUser').focus(),50)}}
+function signedOut(m){TOK=null;ME=null;cases=[];got=false;clearInterval(poll);try{localStorage.removeItem('drnora-token')}catch{}
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());showAuth('login',m||'')}
+function signedIn(j){TOK=j.token||TOK;ME=j.user;try{localStorage.setItem('drnora-token',TOK)}catch{}
+  ro=ME.role!=='admin';document.body.classList.toggle('ro',ro);$('roTag').hidden=!ro;
+  $('auth').hidden=true;$('app').hidden=false;unsplash();render();load();
+  clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))load(true)},60000)}
+
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();const b=$('lBtn');b.disabled=true;$('lErr').textContent='';b.textContent='Signing in…';
+  try{const j=await call('login',{username:$('lUser').value.trim(),password:$('lPass').value});$('lPass').value='';signedIn(j)}
+  catch(err){$('lErr').textContent=msg(err)}finally{b.disabled=false;b.textContent='Sign in'}});
+$('fSetup').addEventListener('submit',async e=>{e.preventDefault();const p=$('sPass').value;
+  if(p!==$('sPass2').value){$('sErr').textContent='The two passwords don’t match.';return}
+  const b=$('sBtn');b.disabled=true;$('sErr').textContent='';
+  try{const j=await call('setup',{name:$('sName').value.trim(),username:$('sUser').value.trim(),password:p});$('sPass').value=$('sPass2').value='';signedIn(j)}
+  catch(err){$('sErr').textContent=msg(err);if(err.code==='already_setup')showAuth('login')}finally{b.disabled=false}});
+
+/* ---------- data ---------- */
+async function load(quiet){
+  try{const j=await call('list');cases=j.cases||[];got=true;note('');$('add').disabled=false;render()}
+  catch(e){if(e.code!=='auth'&&!quiet)note(msg(e)+' Pull down or reopen the app to try again.');if(!got){got=true;render()}}
+}
+function upsert(c){const i=cases.findIndex(x=>x.id===c.id);if(i<0)cases.push(c);else cases[i]=c;cases.sort((a,b)=>(a.no||0)-(b.no||0));render()}
+
+function render(){
+  const cnt=k=>cases.filter(c=>(c.group||'U')===k).length;
+  if(got){const n=cases.length,pr=cases.filter(c=>status(c,'pre')==='done').length,po=cases.filter(c=>status(c,'post')==='done').length;
+    $('sT').textContent=n;['A','B','C'].forEach(k=>$('s'+k).textContent=cnt(k));
+    $('sPre').textContent=`${pr}/${n}`;$('sPost').textContent=`${po}/${n}`;
+    $('bPre').style.width=n?pr/n*100+'%':'0';$('bPost').style.width=n?po/n*100+'%':'0'}
+  const list=cases.filter(match);
+  $('demoBox').innerHTML=!got?LOAD:!cases.length?`<div class="empty">${ro?'No cases have been added yet.':'No cases yet. Tap “Add case” to enter the first one.'}</div>`:!list.length?'<div class="empty">No case matches your search.</div>':
+  `<div class="tbl"><table class="stack"><thead><tr><th>No.</th><th>Name</th><th>Sex</th><th>Group</th><th class="num">Age</th><th class="num">Height (cm)</th><th class="num">Weight (kg)</th><th class="num">BMI</th><th></th></tr></thead><tbody>${
+    list.map(c=>`<tr><td>#${pad(c.no)}</td><td class="nm">${esc(c.name)}</td><td>${show(c.sex)}</td><td>${badge(c.group)}</td><td class="num">${show(c.age)}</td><td class="num">${show(c.height)}</td><td class="num">${show(c.weight)}</td><td class="num bmi"><b>${show(f2(bmiOf(c.height,c.weight)))}</b></td><td class="act"><button type="button" data-edit="${esc(c.id)}">${ro?'View':'Edit'}</button><button type="button" class="del w" data-del="${esc(c.id)}">Delete</button></td></tr>`).join('')
+  }</tbody></table></div>`;
+  $('chips').innerHTML=[...GROUPS,{k:'U',n:'Unassigned',t:'No group yet'}].map(g=>`<button type="button" class="chip g-${g.k}" data-grp="${g.k}" aria-pressed="${grp===g.k}"><span><b>${g.n}</b> · ${got?cnt(g.k):'–'}</span><small>${g.t}</small></button>`).join('');
+  const gl=list.filter(c=>(c.group||'U')===grp);
+  const lbl={none:'not entered',part:'in progress',done:'complete'};
+  const g=gOf(grp);
+  $('outBox').innerHTML=!got?LOAD:!gl.length?`<div class="empty">${q?'No case in this group matches your search.':grp==='U'?'Every case has a group.':`No cases in ${g.n} yet.${ro?'':' Assign a group from “Edit” in Demographic data, or from a case’s measurements.'}`}</div>`:
+  `<div class="cards">${gl.map(c=>{const ps=status(c,'pre'),po=status(c,'post');
+    return `<div class="card g-${c.group||'U'}"><div class="ch"><div class="av">${pad(c.no)}</div><div><b>${esc(c.name)}</b><small>${[c.sex,c.age!=null?c.age+' y':'',c.height&&c.weight?'BMI '+f2(bmiOf(c.height,c.weight)):''].filter(Boolean).map(esc).join(' · ')||'No demographic details yet'}</small></div></div><div class="pills"><span class="pill ${ps}">Pre · ${lbl[ps]}</span><span class="pill ${po}">Post · ${lbl[po]}</span></div><div class="mini"><span>FFI <b>${show(c.pre?.ffi)}</b> → <b>${show(c.post?.ffi)}</b></span><span>NDT R <b>${show(c.pre?.ndtR)}</b> → <b>${show(c.post?.ndtR)}</b></span></div><button type="button" class="${ro?'':'amb'}" data-meas="${esc(c.id)}">${ro?'View measurements':'Enter measurements'}</button></div>`}).join('')}</div>`;
+}
+
+function setTab(t){tab=t;$('tDemo').setAttribute('aria-selected',t==='demo');$('tOut').setAttribute('aria-selected',t==='out');$('pDemo').hidden=t!=='demo';$('pOut').hidden=t!=='out'}
+function lock(d){d.querySelectorAll('input,select').forEach(e=>e.disabled=ro)}
+
+/* ---------- autosave ---------- */
+function sv(el,t,c){const e=$(el);e.textContent=t;e.className='sv'+(c?' '+c:'')}
+let sT=0,sK=null,chain=Promise.resolve();
+function queue(k){if(ro)return;clearTimeout(sT);sK=k;sv(k==='c'?'cSv':'mSv','Saving…');sT=setTimeout(flush,800)}
+function flush(){if(!sK)return chain;clearTimeout(sT);const k=sK;sK=null;chain=chain.then(()=>k==='c'?autoCase():autoMeas()).catch(()=>{});return chain}
+function upBmi(){const b=bmiOf(num($('c_h').value),num($('c_w').value));$('c_bmi').textContent=b==null?'–':f2(b)}
+function openCase(id){const c=cases.find(x=>x.id===id);const d=$('dlgCase');d.dataset.id=c?c.id:'';d._base=c?clone(c):null;d._new=false;
+  $('cTitle').textContent=c?`Case #${pad(c.no)}`:'Add case';$('c_name').value=c?.name??'';$('c_age').value=c?.age??'';$('c_sex').value=c?.sex??'';$('c_h').value=c?.height??'';$('c_w').value=c?.weight??'';$('c_grp').value=c?.group??'';
+  sv('cSv',ro?'':c?'Changes save automatically':'Type a name to start saving');upBmi();lock(d);d.showModal()}
+async function autoCase(){const d=$('dlgCase'),name=$('c_name').value.trim();
+  if(!name){sv('cSv','Type a name to start saving');return}
+  const o=d._base?clone(d._base):{pre:{},post:{}};
+  Object.assign(o,{id:d.dataset.id||undefined,name,age:num($('c_age').value),sex:$('c_sex').value,height:num($('c_h').value),weight:num($('c_w').value),group:$('c_grp').value});
+  try{const j=await call('save',{case:o});const c=j.case;if(!d.dataset.id){d.dataset.id=c.id;d._new=true;$('cTitle').textContent=`Case #${pad(c.no)}`}d._base=c;upsert(c);sv('cSv','Saved ✓ '+hm(),'ok')}
+  catch(e){sv('cSv','Not saved: '+msg(e),'bad')}}
+function openMeas(id){const c=cases.find(x=>x.id===id);if(!c)return;const d=$('dlgMeas');d.dataset.id=id;d._base=clone(c);
+  $('mTitle').textContent=`#${pad(c.no)} · ${c.name}`;$('m_grp').value=c.group||'';
+  sv('mSv',ro?'':'Changes save automatically');
+  for(const ph of['pre','post'])for(const k of KEYS)$(`m_${ph}_${k}`).value=c[ph]?.[k]??'';lock(d);d.showModal()}
+async function autoMeas(){const d=$('dlgMeas');const o=clone(d._base);o.group=$('m_grp').value;
+  for(const ph of['pre','post']){o[ph]={};for(const k of KEYS)o[ph][k]=num($(`m_${ph}_${k}`).value)}
+  try{const j=await call('save',{case:o});d._base=j.case;upsert(j.case);sv('mSv','Saved ✓ '+hm(),'ok')}
+  catch(e){sv('mSv','Not saved: '+msg(e),'bad')}}
+for(const [id,k] of [['dlgCase','c'],['dlgMeas','m']]){$(id).addEventListener('input',()=>queue(k));$(id).addEventListener('change',()=>queue(k))}
+$('dlgCase').addEventListener('close',async()=>{const d=$('dlgCase');await flush();if(d._new){toast(`Case #${pad(d._base?.no)} added`);d._new=false}});
+$('dlgMeas').addEventListener('close',async()=>{const d=$('dlgMeas');await flush();const g=d._base?.group;if(g&&g!==grp&&tab==='out'){grp=g;render()}});
+
+/* ---------- delete ---------- */
+function askDel(id){if(ro)return;const c=cases.find(x=>x.id===id);if(!c)return;const d=$('dlgDel');d.dataset.id=id;$('dText').textContent=`Delete case #${pad(c.no)} (${c.name}) with all its measurements?`;d.showModal()}
+async function doDel(){const d=$('dlgDel'),id=d.dataset.id,c=cases.find(x=>x.id===id);if(!c)return;$('dOk').disabled=true;
+  try{await call('delete',{id});d.close();lastDel=clone(c);cases=cases.filter(x=>x.id!==id);render();
+    toast(`Case #${pad(c.no)} deleted`,async()=>{try{const j=await call('save',{case:lastDel});upsert(j.case);toast('Case restored')}catch(e){toast(msg(e))}})}
+  catch(e){d.close();toast(msg(e))}finally{$('dOk').disabled=false}}
+
+/* ---------- account ---------- */
+function renderUsers(list){$('uList').innerHTML=list.map(u=>`<div class="urow"><div><b>${esc(u.name||u.username)}</b><small>@${esc(u.username)} · ${u.role==='admin'?'Full access':'Supervisor · view only'}</small></div>${u.username===ME.username?'<small>You</small>':`<button type="button" class="del" data-udel="${esc(u.username)}">Remove</button>`}</div>`).join('')}
+async function openAcct(){$('uName').textContent=ME.name||ME.username;$('uRole').textContent='@'+ME.username+' · '+(ME.role==='admin'?'Full access':'Supervisor · view only');$('uAv').textContent=(ME.name||ME.username||'?').trim().charAt(0).toUpperCase();
+  ['nErr','pErr'].forEach(i=>$(i).textContent='');$('uAdmin').hidden=ME.role!=='admin';$('dlgAcct').showModal();
+  if(ME.role==='admin'){$('uList').innerHTML='<small style="color:var(--mut)">Loading accounts…</small>';try{renderUsers((await call('users')).users)}catch(e){$('uList').textContent=msg(e)}}}
+$('acct').addEventListener('click',openAcct);
+$('nBtn').addEventListener('click',async()=>{const b=$('nBtn');b.disabled=true;$('nErr').textContent='';
+  try{const j=await call('addUser',{name:$('nName').value.trim(),username:$('nUser').value.trim(),password:$('nPass').value,role:$('nRole').value});renderUsers(j.users);toast('Account created');$('nName').value=$('nUser').value=$('nPass').value=''}
+  catch(e){$('nErr').textContent=msg(e)}finally{b.disabled=false}});
+$('uList').addEventListener('click',async e=>{const b=e.target.closest('[data-udel]');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}
+  b.disabled=true;try{renderUsers((await call('delUser',{username:b.dataset.udel})).users);toast('Account removed')}catch(err){toast(msg(err));b.disabled=false}});
+$('pBtn').addEventListener('click',async()=>{const b=$('pBtn');b.disabled=true;$('pErr').textContent='';
+  try{await call('password',{old:$('pOld').value,password:$('pNew').value});$('pOld').value=$('pNew').value='';toast('Password changed')}
+  catch(e){$('pErr').textContent=msg(e)}finally{b.disabled=false}});
+$('outBtn').addEventListener('click',async()=>{try{await call('logout')}catch{}signedOut('')});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){setTab(t.dataset.tab);scrollTo({top:0});return}
+  if(t.dataset.grp){grp=t.dataset.grp;render();return}
+  if(t.dataset.edit){openCase(t.dataset.edit);return}
+  if(t.dataset.del){askDel(t.dataset.del);return}
+  if(t.dataset.meas){openMeas(t.dataset.meas);return}
+  if('close' in t.dataset){t.closest('dialog').close()}});
+$('add').addEventListener('click',()=>openCase(null));
+$('dOk').addEventListener('click',doDel);
+$('c_h').addEventListener('input',upBmi);$('c_w').addEventListener('input',upBmi);
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase().replace(/^#/,'');render()});
+$('exp').addEventListener('click',()=>{$('xMsg').textContent='';$('dlgExp').showModal()});
+$('xXls').addEventListener('click',async()=>{$('xMsg').textContent='Building the Excel file…';await exportXlsx();$('xMsg').textContent='';$('dlgExp').close()});
+$('xPdf').addEventListener('click',makeReport);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME&&!document.querySelector('dialog[open]'))load(true)});
+
+/* ---------- excel ---------- */
+const loaded={};
+function loadJs(src){return loaded[src]||(loaded[src]=new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>{delete loaded[src];j()};document.head.appendChild(s)}))}
+const loadXL=()=>loadJs('lib/exceljs.min.js');
+async function makeReport(){
+  if(!cases.some(c=>gOf(c.group))){toast('Assign cases to groups first');return}
+  const b=$('xPdf');b.disabled=true;$('xMsg').textContent='Building the report…';
+  try{await loadJs('lib/jspdf.umd.min.js');await loadJs('lib/jspdf.plugin.autotable.min.js');await loadJs('lib/jstat.min.js');await loadJs('report.js?v=2');
+    const d=new Date();const blob=window.DrNoraReport(clone(cases),{date:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' '+hm(),by:ME?.name||ME?.username||''});
+    await saveFile(blob,`DrNORA_report_${today()}.pdf`);$('dlgExp').close()}
+  catch(e){$('xMsg').textContent='Could not build the report. Check your connection and try again.'}
+  finally{b.disabled=false;if($('xMsg').textContent==='Building the report…')$('xMsg').textContent=''}}
+const colL=n=>{let s='';while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+async function saveFile(blob,name){
+  const file=new File([blob],name,{type:blob.type});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function exportXlsx(){
+  if(!cases.length){toast('There are no cases to export yet');return}
+  const btn=$('exp');btn.disabled=true;
+  try{
+    await loadXL();
+    const wb=new ExcelJS.Workbook();wb.creator='Dr.NORA';wb.created=new Date();
+    const thin={style:'thin',color:{argb:'FFCFCBBF'}},B={top:thin,left:thin,bottom:thin,right:thin};
+    const hd=(cell,fill,font)=>{cell.font={bold:true,color:{argb:font||'FFFFFFFF'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:fill}};cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};cell.border=B};
+    const body=row=>row.eachCell({includeEmpty:true},c=>{c.border=B;c.alignment={horizontal:'center',vertical:'middle'}});
+    const sorted=[...cases].sort((a,b)=>(a.no||0)-(b.no||0));
+    const bmi=c=>{const v=bmiOf(c.height,c.weight);return v==null?null:Math.round(v*100)/100};
+    const sets=GROUPS.map(g=>({...g,rows:sorted.filter(c=>c.group===g.k)}));
+    const un=sorted.filter(c=>!gOf(c.group));
+    if(un.length)sets.push({k:'U',sheet:'Unassigned',argb:'FF6B6875',font:'FFFFFFFF',rows:un});
+    for(const g of sets){
+      const ws=wb.addWorksheet(g.sheet,{properties:{tabColor:{argb:g.argb}}});
+      const set=(r,c,v)=>{ws.getCell(r,c).value=v};
+      set(1,1,'Case No.');ws.mergeCells(1,1,3,1);set(1,2,'Name');ws.mergeCells(1,2,3,2);
+      set(1,3,'Demographic data');ws.mergeCells(1,3,1,7);
+      ['Sex','Age (years)','Height (cm)','Weight (kg)','BMI (kg/m²)'].forEach((t,i)=>{set(2,3+i,t);ws.mergeCells(2,3+i,3,3+i)});
+      set(1,8,'Dynamic balance (average deviation)');ws.mergeCells(1,8,1,15);
+      set(2,8,'Pre');ws.mergeCells(2,8,2,11);set(2,12,'Post');ws.mergeCells(2,12,2,15);
+      set(1,16,'Foot alignment (NDT)');ws.mergeCells(1,16,1,19);
+      set(2,16,'Pre');ws.mergeCells(2,16,2,17);set(2,18,'Post');ws.mergeCells(2,18,2,19);
+      set(1,20,'Foot function (FFI)');ws.mergeCells(1,20,1,21);
+      set(2,20,'Pre');ws.mergeCells(2,20,3,20);set(2,21,'Post');ws.mergeCells(2,21,3,21);
+      ['Front','Back','Left','Right','Front','Back','Left','Right','Right','Left','Right','Left'].forEach((t,i)=>set(3,8+i,t));
+      for(let r=1;r<=3;r++)for(let c=1;c<=21;c++){
+        if(r===1||c<=2)hd(ws.getCell(r,c),'FF17161C','FFF5B11A');
+        else if(r===2&&c<=7)hd(ws.getCell(r,c),'FF2E2C36');
+        else if(r===2)hd(ws.getCell(r,c),g.argb,g.font);
+        else hd(ws.getCell(r,c),'FF2E2C36');}
+      ws.getRow(1).height=28;ws.getRow(2).height=22;ws.getRow(3).height=20;
+      g.rows.forEach(c=>{const v=(ph,ks)=>ks.map(k=>c[ph]?.[k]??null);
+        const r=ws.addRow([c.no,c.name,c.sex||null,c.age,c.height,c.weight,bmi(c),...v('pre',['dbF','dbB','dbL','dbR']),...v('post',['dbF','dbB','dbL','dbR']),...v('pre',['ndtR','ndtL']),...v('post',['ndtR','ndtL']),c.pre?.ffi??null,c.post?.ffi??null]);
+        body(r);r.getCell(2).alignment={horizontal:'left',vertical:'middle'};r.getCell(7).numFmt='0.00'});
+      if(g.rows.length){const a=4,z=3+g.rows.length;
+        for(const [lab,fn] of [['Mean','AVERAGE'],['SD','STDEV.S']]){const r=ws.addRow([lab]);
+          for(let c=4;c<=21;c++){const L=colL(c);r.getCell(c).value={formula:`IFERROR(${fn}(${L}${a}:${L}${z}),"")`};r.getCell(c).numFmt='0.00'}
+          r.eachCell({includeEmpty:true},c=>{c.border=B;c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFBEFD0'}};c.alignment={horizontal:'center',vertical:'middle'}});
+          ws.mergeCells(r.number,1,r.number,3)}
+        const n=ws.addRow([`n = ${g.rows.length}  ·  Male ${g.rows.filter(c=>c.sex==='Male').length}  ·  Female ${g.rows.filter(c=>c.sex==='Female').length}`]);
+        ws.mergeCells(n.number,1,n.number,7);n.getCell(1).font={italic:true,color:{argb:'FF6B6875'}}}
+      [10,24,10,11,11,11,11].forEach((w,i)=>ws.getColumn(i+1).width=w);for(let c=8;c<=21;c++)ws.getColumn(c).width=9;
+      ws.views=[{state:'frozen',xSplit:2,ySplit:3}];
+    }
+    const f=wb.addWorksheet('All data (SPSS)',{properties:{tabColor:{argb:'FF17161C'}}});
+    const cols=[['Case_No',c=>c.no],['Name',c=>c.name],['Group',c=>c.group||''],['Group_code',c=>({A:1,B:2,C:3})[c.group]??null],['Sex',c=>c.sex||''],['Sex_code',c=>({Male:1,Female:2})[c.sex]??null],['Age',c=>c.age],['Height_cm',c=>c.height],['Weight_kg',c=>c.weight],['BMI',bmi],
+      ...['pre','post'].flatMap(ph=>KEYS.map(k=>[`${VAR[k]}_${ph==='pre'?'Pre':'Post'}`,c=>c[ph]?.[k]??null]))];
+    const fh=f.addRow(cols.map(x=>x[0]));fh.eachCell(c=>hd(c,'FF17161C','FFF5B11A'));fh.height=24;
+    sorted.forEach(c=>{const r=f.addRow(cols.map(x=>x[1](c)??null));body(r);r.getCell(2).alignment={horizontal:'left',vertical:'middle'}});
+    cols.forEach((x,i)=>f.getColumn(i+1).width=Math.max(10,x[0].length+2));f.getColumn(2).width=24;
+    f.views=[{state:'frozen',xSplit:2,ySplit:1}];
+    const buf=await wb.xlsx.writeBuffer();
+    await saveFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`DrNORA_flatfoot_data_${today()}.xlsx`);
+  }catch(e){toast('Could not create the Excel file. Check your connection and try again.')}
+  finally{btn.disabled=false}
+}
+
+/* ---------- start ---------- */
+setTab('demo');render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+  if(!/^https:\/\/script\.google\.com\//.test(API)){showAuth('conf');return}
+  $('splashMsg').textContent='Connecting…';
+  if(TOK){try{const j=await call('me');signedIn({user:j.user});return}catch(e){if(e.code==='network'){unsplash();showAuth('login',ERR.network);return}}}
+  try{const s=await call('status');showAuth(s.needsSetup?'setup':'login')}
+  catch(e){showAuth('login',msg(e))}
+})();
+}
+</script>
+</body>
+</html>
