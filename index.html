@@ -80,7 +80,7 @@ header{padding:calc(24px + env(safe-area-inset-top)) 0 8px}
     <div class="ahead"><svg class="alogo" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="var(--amb)" stroke-width="5" stroke-linecap="round"/><path d="M12 44H52" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".3"/><path d="M15 44C20 25 44 25 49 44" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle class="nb" cx="32" cy="21" r="4.6" fill="var(--amb)"/></svg><h1>Dr.NORA</h1><p>Flexible flatfoot study</p></div>
     <form class="acard" id="fLogin" hidden>
       <h2>Sign in</h2>
-      <label>Username<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Email, phone or username<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label>Password<input id="lPass" type="password" autocomplete="current-password"></label>
       <p class="err" id="lErr"></p>
       <button class="amb" type="submit" id="lBtn">Sign in</button>
@@ -95,6 +95,23 @@ header{padding:calc(24px + env(safe-area-inset-top)) 0 8px}
       <p class="err" id="sErr"></p>
       <button class="amb" type="submit" id="sBtn">Create account</button>
     </form>
+    <form class="acard" id="fJoin" hidden>
+      <h2>Join the study</h2>
+      <p class="hint">Create your account. The researcher will review your request and add you to your exercise group.</p>
+      <label>Full name<input id="jName" autocomplete="name"></label>
+      <label>Phone number<input id="jPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 1xx xxx xxxx"></label>
+      <label>Email<input id="jEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+      <label>Password <small>at least 8 characters</small><input id="jPass" type="password" autocomplete="new-password"></label>
+      <label>Repeat password<input id="jPass2" type="password" autocomplete="new-password"></label>
+      <p class="err" id="jErr"></p>
+      <button class="amb" type="submit" id="jBtn">Send my request</button>
+      <p class="hint" style="text-align:center">Already have an account? <a href="#" id="toLogin" style="color:var(--ambt);font-weight:700">Sign in</a></p>
+    </form>
+    <div class="acard" id="fJoined" hidden>
+      <h2>Request sent ✓</h2>
+      <p class="hint">Thank you. Once the researcher approves your request you can sign in with your email or phone number and your password.</p>
+      <button class="amb" type="button" id="joinedLogin">Go to sign in</button>
+    </div>
     <div class="acard" id="fConf" hidden>
       <h2>One step left</h2>
       <p class="hint">Open <b>config.js</b> in your GitHub repository and paste your Google Apps Script web app URL into it, then reload this page.</p>
@@ -168,8 +185,9 @@ nav .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:
 <nav>
   <div class="wrap">
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tDemo" data-tab="demo" aria-selected="true">Demographic data</button>
+      <button type="button" role="tab" id="tDemo" data-tab="demo" aria-selected="true">Cases</button>
       <button type="button" role="tab" id="tOut" data-tab="out" aria-selected="false">Outcomes</button>
+      <button type="button" role="tab" id="tProg" data-tab="prog" aria-selected="false">Program<span class="nb2" id="rqBadge" hidden></span></button>
     </div>
     <input id="q" type="search" placeholder="Search name or case no." aria-label="Search cases">
   </div>
@@ -229,8 +247,122 @@ button.del{color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparen
     <div class="chips" id="chips"></div>
     <div id="outBox"></div>
   </section>
+
+  <style>
+  .nb2{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:6px;border-radius:99px;background:var(--gc);color:#fff;font-size:12px}
+  .h3{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;margin:26px 0 12px}
+  .h3 small{font-size:13px;color:var(--mut);font-weight:600}
+  .inv{background:var(--inv);color:var(--oninv);border-radius:24px;padding:18px;display:grid;gap:12px;box-shadow:var(--sh)}
+  .inv b{font-size:17px}.inv p{margin:0;font-size:14px;opacity:.75}
+  .inv code{display:block;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--oninv) 10%,transparent);font-size:13px;overflow-wrap:anywhere}
+  .inv .row{display:flex;gap:8px;flex-wrap:wrap}.inv .row a,.inv .row button{flex:1 1 140px;text-align:center;text-decoration:none;display:grid;place-items:center}
+  a.btn{min-height:44px;border-radius:99px;font-weight:700;padding:0 18px;background:var(--sf2);color:var(--ink);text-decoration:none;display:inline-grid;place-items:center}
+  a.wa{background:#25d366;color:#08240f}
+  .rq{background:var(--sf);border-radius:22px;padding:16px;box-shadow:var(--sh);display:grid;gap:10px}
+  .rq .who2 b{display:block;font-size:16px}.rq .who2 small{color:var(--mut)}
+  .rq .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rq .act2{display:flex;gap:8px;justify-content:flex-end}
+  .list{display:grid;gap:10px}
+  .att{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--sf);border-radius:20px;padding:14px;box-shadow:var(--sh);width:100%;text-align:start;font-weight:500;min-height:0;white-space:normal}
+  .att b{display:block;font-size:15px}.att small{color:var(--mut);font-size:13px}
+  .att .tr2{height:8px;border-radius:9px;background:var(--sf2);overflow:hidden;margin:6px 0 4px}.att .tr2 i{display:block;height:100%;background:var(--amb);border-radius:9px}
+  .att .n{font-weight:800;font-size:18px;color:var(--ambt)}
+  .ov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .ov div{background:var(--sf);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+  .ov b{display:block;font-size:26px;font-weight:800;line-height:1.1}.ov small{color:var(--mut);font-size:13px;font-weight:600}
+  .ov .hl{background:var(--amb);color:var(--onamb)}.ov .hl small{color:rgba(26,20,7,.72)}
+  @media(max-width:600px){.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .gp{background:var(--sf);border-radius:20px;padding:16px;box-shadow:var(--sh);display:grid;gap:10px;margin-bottom:12px}
+  .gp .ln{display:grid;grid-template-columns:90px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+  .gp .ln small{color:var(--mut);font-weight:600;text-align:end}
+  .gp .tr3{height:10px;border-radius:9px;background:var(--sf2);overflow:hidden}.gp .tr3 i{display:block;height:100%;border-radius:9px;background:var(--g)}
+  .hm{background:var(--sf);border-radius:20px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+  .hm table{border-collapse:separate;border-spacing:3px;width:100%}
+  .hm th{background:none;padding:0 0 4px;font-size:10px;text-align:center;color:var(--mut)}.hm th:first-child{text-align:start}
+  .hm td{padding:0;border:0;height:18px;min-width:12px;border-radius:4px;background:var(--sf2)}
+  .hm td.nm2{background:none;font-size:12px;font-weight:700;white-space:nowrap;padding-inline-end:8px;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+  .hm td.done{background:#22a35a}.hm td.missed{background:var(--gc)}.hm td.open{background:var(--amb)}
+  .hm td.pc{background:none;font-size:12px;font-weight:800;text-align:end;padding-inline-start:6px;color:var(--ambt)}
+  .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px;font-weight:600}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+  .exc{background:var(--sf);border-radius:20px;padding:14px 16px;box-shadow:var(--sh);display:grid;gap:6px}
+  .exc .t{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+  .exc b{font-size:15px}.exc small{color:var(--mut);font-size:13px}
+  .exc .a{display:flex;gap:6px;flex-wrap:wrap}.exc .a button,.exc .a a{min-height:36px;font-size:13px;padding:0 12px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  </style>
+  <section id="pProg" role="tabpanel" hidden>
+    <div class="bar"><div><h2>Exercise program</h2><p>Invite participants, approve requests, follow attendance and choose the exercises for each session.</p></div></div>
+    <div class="inv w">
+      <div><b>Invite link</b><p>Send this link to your participants. They create an account and you approve them below.</p></div>
+      <code id="invLink"></code>
+      <div class="row"><button type="button" class="amb" id="invCopy">Copy link</button><a class="btn wa" id="invWa" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+    </div>
+    <h3 class="h3">Join requests <small id="rqN"></small></h3>
+    <div id="rqBox" class="list"></div>
+    <h3 class="h3">Progress <small>18 sessions · 6 weeks · 3 a week</small></h3>
+    <div id="ovBox"></div>
+    <div id="atBox" class="list"></div>
+    <h3 class="h3">Exercises</h3>
+    <div class="bar" style="margin-bottom:12px"><div class="chips" id="exChips" style="margin:0"></div><button type="button" class="amb w" id="exAdd">+ Add exercise</button></div>
+    <div id="exBox" class="list"></div>
+  </section>
 </main>
 </div>
+
+<style>
+#pview main{padding:8px 16px 40px}
+.phero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--sf);border-radius:28px;padding:20px;box-shadow:var(--sh);margin-top:10px}
+.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--amb) var(--p,0%),var(--sf2) 0)}
+.ring div{width:92px;height:92px;border-radius:50%;background:var(--sf);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:28px;font-weight:800}.ring small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.phero h2{font-size:24px;font-weight:800}.phero p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.today{margin-top:14px;border-radius:28px;padding:20px;background:var(--amb);color:var(--onamb);display:grid;gap:12px;box-shadow:var(--sh)}
+.today.calm{background:var(--inv);color:var(--oninv)}
+.today h3{font-size:22px;font-weight:800}.today p{margin:0;font-size:15px;opacity:.85}
+.today button{background:var(--onamb);color:var(--amb);min-height:52px;font-size:16px}
+.today.calm button{background:var(--amb);color:var(--onamb)}
+.wk{margin-top:18px}.wk h4{margin:0 0 8px;font-size:14px;color:var(--mut);font-weight:700}
+.ses{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--sf);border-radius:18px;padding:10px 14px;margin-bottom:8px;box-shadow:var(--sh);font-weight:500;white-space:normal;min-height:60px}
+.ses .c{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--sf2);color:var(--mut)}
+.ses b{display:block;font-size:15px}.ses small{color:var(--mut);font-size:13px}
+.ses.done .c{background:color-mix(in srgb,#22a35a 20%,transparent);color:light-dark(#137a3e,#6fe0a0)}
+.ses.open{outline:2px solid var(--amb)}.ses.open .c{background:var(--amb);color:var(--onamb)}
+.ses.missed .c{background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc)}
+.st2{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--sf2);color:var(--mut);white-space:nowrap}
+.st2.done{background:color-mix(in srgb,#22a35a 18%,transparent);color:light-dark(#137a3e,#6fe0a0)}.st2.open{background:var(--amb);color:var(--onamb)}.st2.missed{background:color-mix(in srgb,var(--gc) 14%,transparent);color:var(--gc)}
+.exl{display:grid;gap:8px}
+.exi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--sf2);border-radius:16px;padding:12px 14px}
+.exi b{display:block;font-size:15px}.exi small{color:var(--mut);font-size:13px}
+.exi a{min-height:40px;display:grid;place-items:center;padding:0 14px;border-radius:99px;background:var(--amb);color:var(--onamb);font-weight:700;text-decoration:none;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button[aria-pressed=true]{background:var(--amb);color:var(--onamb)}
+input[type=range]{accent-color:var(--amb);padding:0;min-height:36px;background:transparent}
+#e_sess button{padding:0;min-height:40px}#e_sess button[aria-pressed=true],#e_groups button[aria-pressed=true]{background:var(--amb);color:var(--onamb)}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pstats div{background:var(--sf);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+.pstats b{display:block;font-size:26px;font-weight:800;line-height:1.1}.pstats small{color:var(--mut);font-size:13px;font-weight:600}
+.pstats .d b{color:light-dark(#137a3e,#6fe0a0)}.pstats .m b{color:var(--gc)}
+.pweeks{margin-top:12px;background:var(--sf);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+.pweeks .hd{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:10px}.pweeks .hd small{color:var(--mut)}
+.wkbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.wkbar span{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.wkbar i{height:12px;border-radius:4px;background:var(--sf2)}
+.wkbar i.done{background:#22a35a}.wkbar i.missed{background:var(--gc)}.wkbar i.open{background:var(--amb)}
+.wkbar em{grid-column:1/-1;font-style:normal;font-size:11px;color:var(--mut);text-align:center;font-weight:600}
+#pNote{margin:12px 0 0;padding:10px 16px;border-radius:14px;background:color-mix(in srgb,var(--amb) 18%,var(--sf));font-size:14px}#pNote:empty{display:none}
+</style>
+<section id="pview" hidden>
+  <header><div class="wrap"><div class="top">
+    <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="var(--amb)" stroke-width="5" stroke-linecap="round"/><path d="M12 44H52" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".3"/><path d="M15 44C20 25 44 25 49 44" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle class="nb" cx="32" cy="21" r="4.6" fill="var(--amb)"/></svg><div><h1>Dr.NORA</h1><p>Your exercise program</p></div></div>
+    <div class="tools"><button type="button" class="ib" id="pMode" aria-label="Switch day or night theme"></button><button type="button" class="ib" id="pAcct" aria-label="My account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
+  </div><p id="pNote"></p></div></header>
+  <main class="wrap">
+    <div class="phero"><div class="ring" id="pRing"><div><span><b id="pDone">0</b><small>of 18 done</small></span></div></div><div><h2 id="pHello">Hello</h2><p id="pGroup"></p></div></div>
+    <div class="pstats" id="pStats"></div>
+    <div class="pweeks" id="pWkBar"></div>
+    <div id="pToday"></div>
+    <div id="pWeeks"></div>
+  </main>
+</section>
 
 <style>
 dialog{border:0;border-radius:28px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--sf);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4)}
@@ -349,6 +481,41 @@ label small{font-weight:500;color:var(--mut)}
     <p id="xMsg" role="status"></p>
   </div>
 </dialog>
+
+<dialog id="dlgSess">
+  <div class="dh"><h3 id="ssTitle">Session</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <p id="ssSub" class="hint" style="margin:0;color:var(--mut)"></p>
+    <div id="ssEx" class="exl"></div>
+    <div id="ssForm" class="sec2">
+      <h4>How did it go?</h4>
+      <label>Pain during the exercises <small id="painV">0 / 10</small><input id="ssPain" type="range" min="0" max="10" step="1" value="0"></label>
+      <div><label style="margin-bottom:6px">How hard was it?</label><div class="seg" id="ssEff"><button type="button" data-eff="easy">Easy</button><button type="button" data-eff="ok">OK</button><button type="button" data-eff="hard">Hard</button></div></div>
+      <p class="err" id="ssErr"></p>
+    </div>
+  </div>
+  <div class="df"><button type="button" data-close>Close</button><button type="button" class="amb" id="ssDone">Mark session complete</button></div>
+</dialog>
+<dialog id="dlgPat">
+  <div class="dh"><h3 id="ptTitle">Participant</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db"><div id="ptInfo" class="who" style="display:block"></div><div id="ptList" class="list"></div></div>
+  <div class="df"><button type="button" class="del w" id="ptRemove">Remove account</button><button type="button" class="amb" data-close>Done</button></div>
+</dialog>
+<dialog id="dlgEx">
+  <div class="dh"><h3 id="exTitle">Exercise</h3><button type="button" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <label>Exercise name<input id="e_title" placeholder="e.g. Clamshell"></label>
+    <label>Video or picture link <small>YouTube, Drive…</small><input id="e_url" type="url" inputmode="url" placeholder="https://"></label>
+    <label>Dose <small>sets, reps, hold</small><input id="e_dose" placeholder="3 sets × 12 reps"></label>
+    <div><label style="margin-bottom:6px">Groups</label><div class="seg" id="e_groups"><button type="button" data-g="A">Group A</button><button type="button" data-g="B">Group B</button><button type="button" data-g="C">Group C</button></div></div>
+    <div><label style="margin-bottom:6px">Shown in sessions <small id="e_cnt"></small></label>
+      <div class="tags" id="e_quick" style="margin-bottom:8px"><button type="button" data-q="all">All 18</button><button type="button" data-q="1-6">Weeks 1–2</button><button type="button" data-q="7-12">Weeks 3–4</button><button type="button" data-q="13-18">Weeks 5–6</button><button type="button" data-q="none">None</button></div>
+      <div id="e_sess" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px"></div></div>
+    <label>Order in the list <small>smaller shows first</small><input id="e_order" type="number" inputmode="numeric" value="1"></label>
+    <p class="err" id="eErr"></p>
+  </div>
+  <div class="df"><button type="button" class="del" id="eDel">Delete</button><button type="button" class="amb" id="eSave">Save exercise</button></div>
+</dialog>
 <style>
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--inv);color:var(--oninv);border-radius:99px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 24px);font-weight:600;font-size:14px}
 #toast[hidden]{display:none}
@@ -374,7 +541,7 @@ const KEYS=PARAMS.flatMap(p=>p.items.map(i=>i[0]));
 const VAR={dbF:'DB_Front',dbB:'DB_Back',dbL:'DB_Left',dbR:'DB_Right',ndtR:'NDT_Right',ndtL:'NDT_Left',ffi:'FFI'};
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>';
-const ERR={auth:'Your session ended. Please sign in again.',invalid_login:'Wrong username or password.',too_many_attempts:'Too many tries. Wait 10 minutes and try again.',forbidden:'Your account is view only.',weak_password:'The password must be at least 8 characters.',bad_username:'Username: 3–30 letters, numbers, dot, dash or underscore.',user_exists:'This username is already taken.',already_setup:'The main account already exists. Please sign in.',cannot_delete_self:'You can’t delete your own account.',wrong_password:'Your current password is wrong.',name_required:'Please enter a name.',network:'Can’t reach the server. Check your internet connection.'};
+const ERR={auth:'Your session ended. Please sign in again.',invalid_login:'Wrong username or password.',too_many_attempts:'Too many tries. Wait 10 minutes and try again.',forbidden:'Your account is view only.',weak_password:'The password must be at least 8 characters.',bad_username:'Username: 3–30 letters, numbers, dot, dash or underscore.',user_exists:'This username is already taken.',already_setup:'The main account already exists. Please sign in.',cannot_delete_self:'You can’t delete your own account.',wrong_password:'Your current password is wrong.',name_required:'Please enter a name.',network:'Can’t reach the server. Check your internet connection.',pending:'Your request is waiting for the researcher’s approval.',bad_email:'Please enter a valid email.',bad_phone:'Please enter a valid phone number.',email_exists:'This email already has an account. Try signing in.',phone_exists:'This phone number already has an account. Try signing in.',session_locked:'This session isn’t open yet. It opens on its day.',session_closed:'This session’s day has passed.',already_done:'This session is already done.',not_linked:'Your account isn’t linked to the study yet. Contact the researcher.',title_required:'Please enter the exercise name.',bad_url:'The link must start with https://',group_required:'Choose a group.',case_taken:'That case already has an account.'};
 const msg=e=>ERR[e?.code]||('Something went wrong'+(e?.code?' ('+String(e.code).slice(0,90)+')':'')+'. Please try again.');
 
 let TOK=null,ME=null,cases=[],got=false,tab='demo',grp='A',q='',lastDel=null,tT=0,ro=false,poll=0;
@@ -405,10 +572,10 @@ async function call(action,data){
 /* ---------- theme ---------- */
 const root=document.documentElement;
 const curMode=()=>root.dataset.mode||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-function paintMode(){const m=curMode();for(const b of[$('mode'),$('aMode')]){b.innerHTML=m==='dark'?SUN:MOON;b.setAttribute('aria-label',m==='dark'?'Switch to day theme':'Switch to night theme')}
+function paintMode(){const m=curMode();for(const b of[$('mode'),$('aMode'),$('pMode')]){b.innerHTML=m==='dark'?SUN:MOON;b.setAttribute('aria-label',m==='dark'?'Switch to day theme':'Switch to night theme')}
   document.querySelector('meta[name=theme-color]').content=m==='dark'?'#0c0c0f':'#f6f4ee'}
 function flipMode(){const m=curMode()==='dark'?'light':'dark';root.dataset.mode=m;try{localStorage.setItem('drnora-mode',m)}catch{}paintMode()}
-$('mode').addEventListener('click',flipMode);$('aMode').addEventListener('click',flipMode);
+$('mode').addEventListener('click',flipMode);$('aMode').addEventListener('click',flipMode);$('pMode').addEventListener('click',flipMode);
 paintMode();
 
 function note(t){$('note').textContent=t}
@@ -422,11 +589,15 @@ $('mBody').innerHTML=PARAMS.map(p=>`<tr class="sec"><td colspan="3">${p.sec}${p.
 
 /* ---------- auth screens ---------- */
 function showAuth(mode,err){unsplash();$('app').hidden=true;$('auth').hidden=false;
-  $('fLogin').hidden=mode!=='login';$('fSetup').hidden=mode!=='setup';$('fConf').hidden=mode!=='conf';
+  $('pview').hidden=true;['login','setup','conf','join','joined'].forEach(m=>$('f'+m[0].toUpperCase()+m.slice(1)).hidden=mode!==m);
   if(mode==='login'){$('lErr').textContent=err||'';setTimeout(()=>$('lUser').focus(),50)}}
-function signedOut(m){TOK=null;ME=null;cases=[];got=false;clearInterval(poll);try{localStorage.removeItem('drnora-token')}catch{}
+function signedOut(m){TOK=null;ME=null;cases=[];got=false;PROG=null;PRG=null;clearInterval(poll);try{localStorage.removeItem('drnora-token')}catch{}
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());showAuth('login',m||'')}
 function signedIn(j){TOK=j.token||TOK;ME=j.user;try{localStorage.setItem('drnora-token',TOK)}catch{}
+  if(location.hash==='#join')history.replaceState(null,'',location.pathname);
+  if(ME.role==='patient'){$('auth').hidden=true;$('app').hidden=true;$('pview').hidden=false;unsplash();loadMine();
+    clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))loadMine(true)},120000);return}
+  $('pview').hidden=true;loadProgram(true);
   ro=ME.role!=='admin';document.body.classList.toggle('ro',ro);$('roTag').hidden=!ro;
   $('auth').hidden=true;$('app').hidden=false;unsplash();render();load();
   clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))load(true)},60000)}
@@ -442,7 +613,7 @@ $('fSetup').addEventListener('submit',async e=>{e.preventDefault();const p=$('sP
 
 /* ---------- data ---------- */
 async function load(quiet){
-  try{const j=await call('list');cases=j.cases||[];got=true;note('');$('add').disabled=false;render()}
+  try{const j=await call('list');cases=j.cases||[];got=true;note('');$('add').disabled=false;render();if(PRG)renderProgram()}
   catch(e){if(e.code!=='auth'&&!quiet)note(msg(e)+' Pull down or reopen the app to try again.');if(!got){got=true;render()}}
 }
 function upsert(c){const i=cases.findIndex(x=>x.id===c.id);if(i<0)cases.push(c);else cases[i]=c;cases.sort((a,b)=>(a.no||0)-(b.no||0));render()}
@@ -464,10 +635,10 @@ function render(){
   const g=gOf(grp);
   $('outBox').innerHTML=!got?LOAD:!gl.length?`<div class="empty">${q?'No case in this group matches your search.':grp==='U'?'Every case has a group.':`No cases in ${g.n} yet.${ro?'':' Assign a group from “Edit” in Demographic data, or from a case’s measurements.'}`}</div>`:
   `<div class="cards">${gl.map(c=>{const ps=status(c,'pre'),po=status(c,'post');
-    return `<div class="card g-${c.group||'U'}"><div class="ch"><div class="av">${pad(c.no)}</div><div><b>${esc(c.name)}</b><small>${[c.sex,c.age!=null?c.age+' y':'',c.height&&c.weight?'BMI '+f2(bmiOf(c.height,c.weight)):''].filter(Boolean).map(esc).join(' · ')||'No demographic details yet'}</small></div></div><div class="pills"><span class="pill ${ps}">Pre · ${lbl[ps]}</span><span class="pill ${po}">Post · ${lbl[po]}</span></div><div class="mini"><span>FFI <b>${show(c.pre?.ffi)}</b> → <b>${show(c.post?.ffi)}</b></span><span>NDT R <b>${show(c.pre?.ndtR)}</b> → <b>${show(c.post?.ndtR)}</b></span></div><button type="button" class="${ro?'':'amb'}" data-meas="${esc(c.id)}">${ro?'View measurements':'Enter measurements'}</button></div>`}).join('')}</div>`;
+    return `<div class="card g-${c.group||'U'}"><div class="ch"><div class="av">${pad(c.no)}</div><div><b>${esc(c.name)}</b><small>${[c.sex,c.age!=null?c.age+' y':'',c.height&&c.weight?'BMI '+f2(bmiOf(c.height,c.weight)):''].filter(Boolean).map(esc).join(' · ')||'No demographic details yet'}</small></div></div><div class="pills"><span class="pill ${ps}">Pre · ${lbl[ps]}</span><span class="pill ${po}">Post · ${lbl[po]}</span></div><div class="mini"><span>FFI <b>${show(c.pre?.ffi)}</b> → <b>${show(c.post?.ffi)}</b></span><span>NDT R <b>${show(c.pre?.ndtR)}</b> → <b>${show(c.post?.ndtR)}</b></span>${c.program?`<span>Sessions <b>${c.program.done}</b>/18</span>`:''}</div><button type="button" class="${ro?'':'amb'}" data-meas="${esc(c.id)}">${ro?'View measurements':'Enter measurements'}</button></div>`}).join('')}</div>`;
 }
 
-function setTab(t){tab=t;$('tDemo').setAttribute('aria-selected',t==='demo');$('tOut').setAttribute('aria-selected',t==='out');$('pDemo').hidden=t!=='demo';$('pOut').hidden=t!=='out'}
+function setTab(t){tab=t;[['demo','tDemo','pDemo'],['out','tOut','pOut'],['prog','tProg','pProg']].forEach(([k,b,p])=>{$(b).setAttribute('aria-selected',t===k);$(p).hidden=t!==k});if(t==='prog')loadProgram()}
 function lock(d){d.querySelectorAll('input,select').forEach(e=>e.disabled=ro)}
 
 /* ---------- autosave ---------- */
@@ -506,10 +677,10 @@ async function doDel(){const d=$('dlgDel'),id=d.dataset.id,c=cases.find(x=>x.id=
 
 /* ---------- account ---------- */
 function renderUsers(list){$('uList').innerHTML=list.map(u=>`<div class="urow"><div><b>${esc(u.name||u.username)}</b><small>@${esc(u.username)} · ${u.role==='admin'?'Full access':'Supervisor · view only'}</small></div>${u.username===ME.username?'<small>You</small>':`<button type="button" class="del" data-udel="${esc(u.username)}">Remove</button>`}</div>`).join('')}
-async function openAcct(){$('uName').textContent=ME.name||ME.username;$('uRole').textContent='@'+ME.username+' · '+(ME.role==='admin'?'Full access':'Supervisor · view only');$('uAv').textContent=(ME.name||ME.username||'?').trim().charAt(0).toUpperCase();
+async function openAcct(){$('uName').textContent=ME.name||ME.username;$('uRole').textContent=(ME.role==='patient'?(ME.email||ME.username):'@'+ME.username)+' · '+({admin:'Full access',supervisor:'Supervisor · view only',patient:'Participant'})[ME.role];$('uAv').textContent=(ME.name||ME.username||'?').trim().charAt(0).toUpperCase();
   ['nErr','pErr'].forEach(i=>$(i).textContent='');$('uAdmin').hidden=ME.role!=='admin';$('dlgAcct').showModal();
   if(ME.role==='admin'){$('uList').innerHTML='<small style="color:var(--mut)">Loading accounts…</small>';try{renderUsers((await call('users')).users)}catch(e){$('uList').textContent=msg(e)}}}
-$('acct').addEventListener('click',openAcct);
+$('acct').addEventListener('click',openAcct);$('pAcct').addEventListener('click',openAcct);
 $('nBtn').addEventListener('click',async()=>{const b=$('nBtn');b.disabled=true;$('nErr').textContent='';
   try{const j=await call('addUser',{name:$('nName').value.trim(),username:$('nUser').value.trim(),password:$('nPass').value,role:$('nRole').value});renderUsers(j.users);toast('Account created');$('nName').value=$('nUser').value=$('nPass').value=''}
   catch(e){$('nErr').textContent=msg(e)}finally{b.disabled=false}});
@@ -536,7 +707,7 @@ $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase().replac
 $('exp').addEventListener('click',()=>{$('xMsg').textContent='';$('dlgExp').showModal()});
 $('xXls').addEventListener('click',async()=>{$('xMsg').textContent='Building the Excel file…';await exportXlsx();$('xMsg').textContent='';$('dlgExp').close()});
 $('xPdf').addEventListener('click',makeReport);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME&&!document.querySelector('dialog[open]'))load(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!ME||document.querySelector('dialog[open]'))return;if(ME.role==='patient')loadMine(true);else{load(true);if(tab==='prog')loadProgram(true)}});
 
 /* ---------- excel ---------- */
 const loaded={};
@@ -604,17 +775,132 @@ async function exportXlsx(){
       ws.views=[{state:'frozen',xSplit:2,ySplit:3}];
     }
     const f=wb.addWorksheet('All data (SPSS)',{properties:{tabColor:{argb:'FF17161C'}}});
-    const cols=[['Case_No',c=>c.no],['Name',c=>c.name],['Group',c=>c.group||''],['Group_code',c=>({A:1,B:2,C:3})[c.group]??null],['Sex',c=>c.sex||''],['Sex_code',c=>({Male:1,Female:2})[c.sex]??null],['Age',c=>c.age],['Height_cm',c=>c.height],['Weight_kg',c=>c.weight],['BMI',bmi],
+    const cols=[['Case_No',c=>c.no],['Name',c=>c.name],['Group',c=>c.group||''],['Group_code',c=>({A:1,B:2,C:3})[c.group]??null],['Sex',c=>c.sex||''],['Sex_code',c=>({Male:1,Female:2})[c.sex]??null],['Age',c=>c.age],['Height_cm',c=>c.height],['Weight_kg',c=>c.weight],['BMI',bmi],['Sessions_done',c=>c.program?c.program.done:(c.sessionsDone||null)],['Pain_mean',c=>c.painMean??null],
       ...['pre','post'].flatMap(ph=>KEYS.map(k=>[`${VAR[k]}_${ph==='pre'?'Pre':'Post'}`,c=>c[ph]?.[k]??null]))];
     const fh=f.addRow(cols.map(x=>x[0]));fh.eachCell(c=>hd(c,'FF17161C','FFF5B11A'));fh.height=24;
     sorted.forEach(c=>{const r=f.addRow(cols.map(x=>x[1](c)??null));body(r);r.getCell(2).alignment={horizontal:'left',vertical:'middle'}});
     cols.forEach((x,i)=>f.getColumn(i+1).width=Math.max(10,x[0].length+2));f.getColumn(2).width=24;
     f.views=[{state:'frozen',xSplit:2,ySplit:1}];
+    const pr=sorted.filter(c=>c.program);
+    if(pr.length){const a=wb.addWorksheet('Attendance',{properties:{tabColor:{argb:'FF22A35A'}}});
+      const ah=a.addRow(['Case No.','Name','Group','Started','Done','Missed','Adherence %','Mean pain',...Array.from({length:18},(_,i)=>'S'+(i+1))]);ah.eachCell(c=>hd(c,'FF17161C','FFF5B11A'));ah.height=24;
+      pr.forEach(c=>{const p=c.program;const r=a.addRow([c.no,c.name,c.group||'',p.start||'',p.done,p.missed,Math.round(p.done/18*100),c.painMean??null,...p.sessions.map(s=>s.status==='done'?'✓ '+(s.doneOn||'').slice(5):s.status==='missed'?'✗':'')]);body(r);r.getCell(2).alignment={horizontal:'left',vertical:'middle'};
+        p.sessions.forEach((s,i)=>{const cell=r.getCell(9+i);if(s.status==='done')cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9F2E3'}};else if(s.status==='missed')cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8DDD5'}}})});
+      [10,24,8,12,8,8,12,10].forEach((w,i)=>a.getColumn(i+1).width=w);for(let i=9;i<=26;i++)a.getColumn(i).width=9;a.views=[{state:'frozen',xSplit:2,ySplit:1}]}
     const buf=await wb.xlsx.writeBuffer();
     await saveFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`DrNORA_flatfoot_data_${today()}.xlsx`);
   }catch(e){toast('Could not create the Excel file. Check your connection and try again.')}
   finally{btn.disabled=false}
 }
+
+
+/* ---------- join (invite link) ---------- */
+$('fJoin').addEventListener('submit',async e=>{e.preventDefault();const p=$('jPass').value;
+  if(p!==$('jPass2').value){$('jErr').textContent='The two passwords don’t match.';return}
+  const b=$('jBtn');b.disabled=true;$('jErr').textContent='';b.textContent='Sending…';
+  try{await call('register',{name:$('jName').value.trim(),phone:$('jPhone').value.trim(),email:$('jEmail').value.trim(),password:p});
+    ['jName','jPhone','jEmail','jPass','jPass2'].forEach(i=>$(i).value='');showAuth('joined')}
+  catch(err){$('jErr').textContent=msg(err)}finally{b.disabled=false;b.textContent='Send my request'}});
+$('toLogin').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname);showAuth('login')});
+$('joinedLogin').addEventListener('click',()=>{history.replaceState(null,'',location.pathname);showAuth('login')});
+
+/* ---------- participant ---------- */
+let PROG=null,curS=null,eff='';
+const gFull=k=>{const g=gOf(k);return g?`${g.n} · ${g.t}`:'Group not set yet'};
+function fmtD(d,long){if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-GB',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'})}
+async function loadMine(quiet){try{PROG=await call('myProgram');$('pNote').textContent='';renderMine()}catch(e){if(e.code!=='auth'&&!quiet)$('pNote').textContent=msg(e)}}
+function renderMine(){const s=PROG.sessions,done=s.filter(x=>x.status==='done').length;
+  const missed=s.filter(x=>x.status==='missed').length,left=18-done-missed,pct=Math.round(done/18*100);
+  $('pDone').textContent=pct+'%';$('pRing').querySelector('small').textContent=done+' of 18 done';$('pRing').style.setProperty('--p',(done/18*100)+'%');
+  $('pStats').innerHTML=`<div class="d"><b>${done}</b><small>Done</small></div><div><b>${left}</b><small>Remaining</small></div><div class="m"><b>${missed}</b><small>Missed</small></div>`;
+  const cw=(s.find(x=>x.status==='open'||x.status==='locked')||{week:6}).week;
+  $('pWkBar').innerHTML=`<div class="hd"><span>${done===18?'All 6 weeks done':!s[0].doneOn?'Not started yet':'Week '+cw+' of 6'}</span><small>${left?left+' session'+(left>1?'s':'')+' to go':'Finished'}</small></div><div class="wkbar">${[1,2,3,4,5,6].map(w=>`<span>${s.filter(x=>x.week===w).map(x=>`<i class="${x.status}" title="Session ${x.n}: ${x.status}"></i>`).join('')}<em>W${w}</em></span>`).join('')}</div>`;
+  $('pHello').textContent='Hello, '+(PROG.me.name||'').split(' ')[0];$('pGroup').textContent=gFull(PROG.me.group)+' · Case #'+pad(PROG.me.no);
+  const open=s.find(x=>x.status==='open'),next=s.find(x=>x.status==='locked');
+  let t='';
+  if(open)t=`<div class="today"><h3>Session ${open.n} is open</h3><p>${open.n===1&&!open.date?'Start whenever you’re ready. Your schedule is set from the day you do session 1: three sessions a week for six weeks.':'Today, '+fmtD(PROG.today,1)+'. '+(open.exercises.length?open.exercises.length+' exercise'+(open.exercises.length>1?'s':'')+' to do.':'')}</p><button type="button" data-sess="${open.n}">Start session ${open.n}</button></div>`;
+  else if(done===18)t='<div class="today calm"><h3>Program complete 🎉</h3><p>You finished all 18 sessions. Thank you!</p></div>';
+  else if(next)t=`<div class="today calm"><h3>Next: session ${next.n}</h3><p>It opens on ${fmtD(next.date,1)}. You can only record it on its day.</p></div>`;
+  $('pToday').innerHTML=t;
+  const lab={done:x=>'Done '+fmtD(x.doneOn),open:()=>'Open now',locked:x=>x.date?'Opens '+fmtD(x.date):'After session 1',missed:()=>'Missed'};
+  $('pWeeks').innerHTML=[1,2,3,4,5,6].map(w=>`<div class="wk"><h4>Week ${w}</h4>${s.filter(x=>x.week===w).map(x=>`<button type="button" class="ses ${x.status}" data-sess="${x.n}"><span class="c">${x.status==='done'?'✓':x.n}</span><span><b>Session ${x.n}</b><small>${x.date?fmtD(x.date,1):'Day of your choice'}</small></span><span class="st2 ${x.status}">${lab[x.status](x)}</span></button>`).join('')}</div>`).join('');
+}
+function openSess(n){const x=PROG.sessions[n-1];if(!x)return;curS=x;eff='';
+  $('ssTitle').textContent='Session '+n;
+  $('ssSub').textContent=x.status==='done'?'Done on '+fmtD(x.doneOn,1)+(x.pain!=null?' · pain '+x.pain+'/10':''):x.status==='open'?'Do the exercises below, then mark the session complete.':x.status==='missed'?'This session’s day has passed.':(x.date?'Opens on '+fmtD(x.date,1)+'.':'Opens after session 1.');
+  $('ssEx').innerHTML=x.exercises.length?x.exercises.map(e=>`<div class="exi"><span><b>${esc(e.title)}</b><small>${esc(e.dose||'')}</small></span>${/^https:\/\//i.test(e.url||'')?`<a href="${esc(e.url)}" target="_blank" rel="noopener">Watch</a>`:''}</div>`).join(''):(x.status==='open'||x.status==='done'?'<p style="margin:0;color:var(--mut)">The researcher hasn’t added exercises for this session yet.</p>':'');
+  $('ssForm').hidden=x.status!=='open';$('ssDone').hidden=x.status!=='open';$('ssErr').textContent='';
+  $('ssPain').value=0;$('painV').textContent='0 / 10';document.querySelectorAll('#ssEff button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  $('dlgSess').showModal()}
+$('ssPain').addEventListener('input',e=>$('painV').textContent=e.target.value+' / 10');
+$('ssEff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eff=b.dataset.eff;document.querySelectorAll('#ssEff button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('ssDone').addEventListener('click',async()=>{const b=$('ssDone');b.disabled=true;$('ssErr').textContent='';
+  try{PROG=await call('complete',{n:curS.n,pain:+$('ssPain').value,effort:eff});renderMine();$('dlgSess').close();toast(`Session ${curS.n} done 💪`)}
+  catch(e){$('ssErr').textContent=msg(e);if(e.code==='session_locked'||e.code==='session_closed'||e.code==='already_done')loadMine(true)}finally{b.disabled=false}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sess]');if(b&&PROG)openSess(+b.dataset.sess)});
+
+/* ---------- program (researcher & supervisors) ---------- */
+let PRG=null,exGrp='A',curP=null,curE=null;
+const inviteUrl=()=>location.origin+location.pathname+'#join';
+async function loadProgram(quiet){if(!ME||ME.role==='patient')return;try{PRG=await call('program');renderProgram()}catch(e){if(!quiet&&e.code!=='auth')toast(msg(e))}}
+function rangeTxt(a){if(!a.length)return'no sessions';if(a.length===18)return'all 18 sessions';const o=[];let s=a[0],p=a[0];for(const n of a.slice(1).concat([null])){if(n===p+1){p=n;continue}o.push(s===p?s:s+'–'+p);s=p=n}return'sessions '+o.join(', ')}
+function renderProgram(){if(!PRG)return;
+  const n=PRG.requests.length;$('rqBadge').hidden=!n||ro;$('rqBadge').textContent=n;$('rqN').textContent=n?n+' waiting':'';
+  const link=inviteUrl();$('invLink').textContent=link;$('invWa').href='https://wa.me/?text='+encodeURIComponent('Dr.NORA – flexible flatfoot study. Create your account here: '+link);
+  const free=cases.filter(c=>!c.hasAccount);
+  $('rqBox').innerHTML=!n?'<div class="empty">No requests waiting.</div>':PRG.requests.map(u=>{const m=free.find(c=>c.name.trim().toLowerCase()===(u.name||'').trim().toLowerCase());
+    return `<div class="rq"><div class="who2"><b>${esc(u.name)}</b><small>${esc(u.phone)} · ${esc(u.email)}${u.created?' · '+new Date(u.created).toLocaleDateString('en-GB'):''}</small></div>${ro?'':`<div class="ctl"><label>Group<select data-rg="${esc(u.username)}"><option value="">Choose…</option>${GROUPS.map(g=>`<option value="${g.k}">${g.n} · ${g.t}</option>`).join('')}</select></label><label>Case<select data-rc="${esc(u.username)}"><option value="">New case</option>${free.map(c=>`<option value="${esc(c.id)}"${m&&m.id===c.id?' selected':''}>#${pad(c.no)} · ${esc(c.name)}</option>`).join('')}</select></label></div><div class="act2"><button type="button" class="del" data-rj="${esc(u.username)}">Reject</button><button type="button" class="amb" data-ap="${esc(u.username)}">Approve</button></div>`}</div>`}).join('');
+  const P=PRG.patients;
+  if(P.length){const tot=P.reduce((a,u)=>a+u.program.done,0),mis=P.reduce((a,u)=>a+u.program.missed,0),fin=P.filter(u=>u.program.done===18).length,elig=tot+mis;
+    const grp=GROUPS.map(g=>{const ps=P.filter(u=>u.case&&u.case.group===g.k);const d=ps.reduce((a,u)=>a+u.program.done,0);return{g,n:ps.length,pct:ps.length?Math.round(d/(ps.length*18)*100):0,d}});
+    $('ovBox').innerHTML=`<div class="ov"><div class="hl"><b>${Math.round(tot/(P.length*18)*100)}%</b><small>Program done</small></div><div><b>${elig?Math.round(tot/elig*100):100}%</b><small>Attendance</small></div><div><b>${P.length}</b><small>Participants · ${fin} finished</small></div><div><b>${mis}</b><small>Sessions missed</small></div></div>
+    <div class="gp">${grp.map(x=>`<div class="ln g-${x.g.k}"><span>${x.g.n}</span><span class="tr3"><i style="width:${x.pct}%"></i></span><small>${x.pct}% · ${x.n} pt</small></div>`).join('')}</div>
+    <div class="hm"><div class="scroll"><table><thead><tr><th>Case</th>${Array.from({length:18},(_,i)=>`<th>${i+1}</th>`).join('')}<th></th></tr></thead><tbody>${P.map(u=>`<tr><td class="nm2">#${pad(u.case?.no)} ${esc((u.case?.name||u.name||'').split(' ')[0])}</td>${u.program.sessions.map(s=>`<td class="${s.status}" title="Session ${s.n}: ${s.status}${s.date?' · '+s.date:''}"></td>`).join('')}<td class="pc">${Math.round(u.program.done/18*100)}%</td></tr>`).join('')}</tbody></table></div>
+    <div class="lg"><span><i style="background:#22a35a"></i>Done</span><span><i style="background:var(--amb)"></i>Open now</span><span><i style="background:var(--gc)"></i>Missed</span><span><i style="background:var(--sf2)"></i>Coming</span></div></div>`}else $('ovBox').innerHTML='';
+  $('atBox').innerHTML=!PRG.patients.length?'<div class="empty">No participants yet. Send the invite link and approve the requests.</div>':PRG.patients.map((u,i)=>{const p=u.program,c=u.case||{};const nx=p.next;
+    return `<button type="button" class="att g-${c.group||'U'}" data-pt="${i}"><span class="av">${pad(c.no)}</span><span><b>${esc(c.name||u.name)}</b><span class="tr2"><i style="width:${p.done/18*100}%"></i></span><small>${badge(c.group).replace(/<[^>]+>/g,'')} · ${p.done} done · ${18-p.done-p.missed} left${p.missed?' · '+p.missed+' missed':''}<br>${p.done===18?'Completed 🎉':!p.start?'Not started yet':nx?'Next: session '+nx.n+(nx.date?' · '+fmtD(nx.date):''):''}</small></span><span class="n">${Math.round(p.done/18*100)}%</span></button>`}).join('');
+  $('exChips').innerHTML=GROUPS.map(g=>`<button type="button" class="chip g-${g.k}" data-exg="${g.k}" aria-pressed="${exGrp===g.k}"><span><b>${g.n}</b> · ${PRG.exercises.filter(e=>e.groups.includes(g.k)).length}</span><small>${g.t}</small></button>`).join('');
+  const ex=PRG.exercises.filter(e=>e.groups.includes(exGrp));
+  $('exBox').innerHTML=!ex.length?`<div class="empty">No exercises for ${gOf(exGrp).n} yet.${ro?'':' Tap “Add exercise”.'}</div>`:ex.map(e=>`<div class="exc"><div class="t"><span><b>${esc(e.title)}</b><br><small>${esc(e.dose||'')}</small></span><span class="tags">${e.groups.map(g=>badge(g)).join('')}</span></div><small>${rangeTxt(e.sessions)}</small><div class="a">${/^https:\/\//i.test(e.url)?`<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">Open link</a>`:''}<button type="button" class="w" data-exe="${esc(e.id)}">Edit</button></div></div>`).join('');
+}
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!PRG)return;
+  if(t.dataset.exg){exGrp=t.dataset.exg;renderProgram();return}
+  if(t.dataset.ap){const u=t.dataset.ap,g=document.querySelector(`[data-rg="${CSS.escape(u)}"]`).value,c=document.querySelector(`[data-rc="${CSS.escape(u)}"]`).value;
+    if(!g){toast('Choose a group first');return}t.disabled=true;try{PRG=await call('approve',{username:u,group:g,caseId:c});await load(true);renderProgram();toast('Approved and added to '+gOf(g).n)}catch(err){toast(msg(err));t.disabled=false}return}
+  if(t.dataset.rj){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to reject';return}t.disabled=true;try{PRG=await call('reject',{username:t.dataset.rj});renderProgram();toast('Request rejected')}catch(err){toast(msg(err));t.disabled=false}return}
+  if(t.dataset.pt){openPat(+t.dataset.pt);return}
+  if(t.dataset.exe){openEx(t.dataset.exe);return}
+  if(t.dataset.sn){const n=+t.dataset.sn,done=t.dataset.do==='1';t.disabled=true;try{const j=await call('setSession',{caseId:curP.caseId,n,done});curP.program=j.program;renderPat();loadProgram(true);load(true)}catch(err){toast(msg(err));t.disabled=false}}
+});
+$('invCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(inviteUrl());toast('Invite link copied')}catch{toast('Copy the link above')}});
+function openPat(i){curP=PRG.patients[i];renderPat();$('dlgPat').showModal()}
+function renderPat(){const u=curP,p=u.program,c=u.case||{};const ph=(u.phone||'').replace(/[^\d]/g,'');
+  $('ptTitle').textContent=`#${pad(c.no)} · ${c.name||u.name}`;
+  $('ptInfo').innerHTML=`<b>${esc(gFull(c.group))}</b><small style="display:block">${esc(u.phone)}${ph?` · <a href="https://wa.me/${ph}" target="_blank" rel="noopener" style="color:var(--ambt)">WhatsApp</a>`:''} · ${esc(u.email)}</small><small style="display:block">${p.done} done · ${18-p.done-p.missed} left · ${p.missed} missed · ${Math.round(p.done/18*100)}%${p.start?' · started '+fmtD(p.start):''}</small><div class="wkbar" style="margin-top:10px">${[1,2,3,4,5,6].map(w=>`<span>${p.sessions.filter(x=>x.week===w).map(x=>`<i class="${x.status}"></i>`).join('')}<em>W${w}</em></span>`).join('')}</div>`;
+  $('ptList').innerHTML=p.sessions.map(s=>`<div class="ses ${s.status}" style="cursor:default"><span class="c">${s.status==='done'?'✓':s.n}</span><span><b>Session ${s.n} · week ${s.week}</b><small>${s.status==='done'?'Done '+fmtD(s.doneOn)+(s.pain!=null?' · pain '+s.pain+'/10':'')+(s.effort?' · '+s.effort:'')+(String(s.by).startsWith('researcher')?' · set by you':''):s.date?fmtD(s.date,1):'Day of their choice'}</small></span>${ro?`<span class="st2 ${s.status}">${s.status}</span>`:`<button type="button" class="${s.status==='done'?'del':''}" style="min-height:36px;font-size:13px;padding:0 12px" data-sn="${s.n}" data-do="${s.status==='done'?0:1}">${s.status==='done'?'Undo':'Mark done'}</button>`}</div>`).join('')}
+$('ptRemove').addEventListener('click',async()=>{const b=$('ptRemove');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again: removes the login, keeps the data';return}
+  b.disabled=true;try{await call('delUser',{username:curP.username});$('dlgPat').close();loadProgram();load(true);toast('Account removed. The case data is kept.')}catch(e){toast(msg(e))}finally{b.disabled=false;b.dataset.sure='';b.textContent='Remove account'}});
+$('dlgPat').addEventListener('close',()=>{const b=$('ptRemove');b.dataset.sure='';b.textContent='Remove account'});
+
+/* exercise editor */
+$('e_sess').innerHTML=Array.from({length:18},(_,i)=>`<button type="button" data-s="${i+1}" aria-pressed="false">${i+1}</button>`).join('');
+const eSel=()=>[...document.querySelectorAll('#e_sess button[aria-pressed=true]')].map(b=>+b.dataset.s);
+const eCnt=()=>$('e_cnt').textContent=eSel().length+' selected';
+function openEx(id){curE=PRG.exercises.find(x=>x.id===id)||null;const e=curE||{groups:[exGrp],sessions:Array.from({length:18},(_,i)=>i+1),order:PRG.exercises.length+1};
+  $('exTitle').textContent=curE?'Edit exercise':'New exercise';$('e_title').value=e.title||'';$('e_url').value=e.url||'';$('e_dose').value=e.dose||'';$('e_order').value=e.order??1;
+  document.querySelectorAll('#e_groups button').forEach(b=>b.setAttribute('aria-pressed',e.groups.includes(b.dataset.g)));
+  document.querySelectorAll('#e_sess button').forEach(b=>b.setAttribute('aria-pressed',e.sessions.includes(+b.dataset.s)));
+  $('eDel').hidden=!curE;$('eErr').textContent='';eCnt();$('dlgEx').showModal()}
+$('exAdd').addEventListener('click',()=>openEx(null));
+$('e_groups').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$('e_sess').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');eCnt()}});
+$('e_quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;let [a,z]=q==='all'?[1,18]:q==='none'?[0,0]:q.split('-').map(Number);
+  document.querySelectorAll('#e_sess button').forEach(x=>{const n=+x.dataset.s;if(q==='all'||q==='none')x.setAttribute('aria-pressed',q==='all');else if(n>=a&&n<=z)x.setAttribute('aria-pressed','true')});eCnt()});
+$('eSave').addEventListener('click',async()=>{const b=$('eSave');b.disabled=true;$('eErr').textContent='';
+  const ex={id:curE?.id,title:$('e_title').value.trim(),url:$('e_url').value.trim(),dose:$('e_dose').value.trim(),order:num($('e_order').value),groups:[...document.querySelectorAll('#e_groups button[aria-pressed=true]')].map(x=>x.dataset.g),sessions:eSel()};
+  try{const j=await call('saveExercise',{exercise:ex});PRG.exercises=j.exercises;renderProgram();$('dlgEx').close();toast('Exercise saved')}catch(e){$('eErr').textContent=msg(e)}finally{b.disabled=false}});
+$('eDel').addEventListener('click',async()=>{const b=$('eDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}
+  b.disabled=true;try{const j=await call('delExercise',{id:curE.id});PRG.exercises=j.exercises;renderProgram();$('dlgEx').close();toast('Exercise deleted')}catch(e){$('eErr').textContent=msg(e)}finally{b.disabled=false;b.dataset.sure='';b.textContent='Delete'}});
 
 /* ---------- start ---------- */
 setTab('demo');render();
@@ -623,6 +909,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   if(!/^https:\/\/script\.google\.com\//.test(API)){showAuth('conf');return}
   $('splashMsg').textContent='Connecting…';
   if(TOK){try{const j=await call('me');signedIn({user:j.user});return}catch(e){if(e.code==='network'){unsplash();showAuth('login',ERR.network);return}}}
+  if(location.hash==='#join'){unsplash();showAuth('join');return}
   try{const s=await call('status');showAuth(s.needsSetup?'setup':'login')}
   catch(e){showAuth('login',msg(e))}
 })();
